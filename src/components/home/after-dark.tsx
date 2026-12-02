@@ -99,7 +99,7 @@ export function AfterDark() {
 
       <div className="dark-copy sheet">
         <p className="sheet-index label label-light">
-          <span className="label-num">04</span>
+          <span className="label-num">03</span>
           <span className="label-sep">/</span> After dark
         </p>
         <RevealText as="h2" mode="lines" className="dark-title" id="dark-title">
@@ -122,7 +122,6 @@ export function AfterDark() {
         <Link
           href="/projects/sln-villas"
           className="text-link text-link-light"
-          data-cursor="Explore"
         >
           (Code Name) SLN, off Whitefield <Arrow diagonal />
         </Link>

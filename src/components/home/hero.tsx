@@ -308,7 +308,6 @@ export function Hero() {
         <Link
           href="/projects/nidhi-palms"
           className="hero-focus"
-          data-cursor="View"
         >
           <span className="hero-focus-meta label">
             In focus <span className="label-sep">/</span> Bengaluru

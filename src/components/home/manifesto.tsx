@@ -1,12 +1,7 @@
 import Link from "next/link";
 import { Arrow } from "@/components/ui";
 import { RevealText, ScrollWords } from "@/components/motion/text";
-import {
-  Counter,
-  ImageReveal,
-  Parallax,
-  Reveal,
-} from "@/components/motion/primitives";
+import { ImageReveal, Parallax, Reveal } from "@/components/motion/primitives";
 
 /**
  * After the dark hero the sheet turns to paper. This section is deliberately
@@ -59,34 +54,6 @@ export function Manifesto() {
             />
           </Parallax>
         </div>
-      </div>
-
-      <div className="sheet measure-row">
-        <Reveal className="measures">
-          <div data-stagger>
-            <span className="measure-value">
-              <Counter value="2018" />
-            </span>
-            <span className="measure-label">The beginning of our story</span>
-          </div>
-          <div data-stagger>
-            <span className="measure-value">
-              <Counter value="02" />
-            </span>
-            <span className="measure-label">Cities. One considered approach.</span>
-          </div>
-          <div data-stagger>
-            <span className="measure-value">
-              <Counter value="06" />
-            </span>
-            <span className="measure-label">Distinct villa communities</span>
-          </div>
-          <p className="measure-note" data-stagger>
-            Different addresses.
-            <br />
-            The same attention to what matters.
-          </p>
-        </Reveal>
       </div>
     </section>
   );

@@ -71,7 +71,7 @@ export function Principles() {
       <div className="sheet clay-grid">
         <div className="clay-copy">
           <p className="sheet-index label">
-            <span className="label-num">05</span>
+            <span className="label-num">04</span>
             <span className="label-sep">/</span> What we build in
           </p>
           <RevealText as="h2" mode="lines" className="clay-title" id="clay-title">

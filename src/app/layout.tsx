@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/ui";
-import { Cursor } from "@/components/cursor";
 import { PageTransition } from "@/components/page-transition";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { WhatsAppCta } from "@/components/whatsapp";
@@ -54,7 +53,7 @@ export default function RootLayout({
     "@type": "Organization",
     name: company.name,
     url: siteUrl,
-    logo: `${siteUrl}/images/logo.webp`,
+    logo: `${siteUrl}/images/sln-logo.webp`,
     foundingDate: "2018",
     telephone: "+918095044474",
     email: company.email,
@@ -82,7 +81,6 @@ export default function RootLayout({
         </main>
         <Footer />
         <PageTransition />
-        <Cursor />
         <WhatsAppCta />
         <EnquiryPopup
           deliveryEnabled={Boolean(

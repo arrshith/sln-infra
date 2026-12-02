@@ -316,7 +316,6 @@ export default async function ProjectPage({
             rel="noopener noreferrer"
             className="masterplan-image"
             aria-label={`View full ${project.name} master plan`}
-            data-cursor="Open"
           >
             <Image
               src={project.masterPlan.src}

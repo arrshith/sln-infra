@@ -1,7 +1,6 @@
 import { ContactCTA } from "@/components/ui";
 import { Hero } from "@/components/home/hero";
 import { Manifesto } from "@/components/home/manifesto";
-import { Streetscape } from "@/components/home/streetscape";
 import { ProjectIndex } from "@/components/home/project-index";
 import { AfterDark } from "@/components/home/after-dark";
 import { Principles } from "@/components/home/principles";
@@ -15,7 +14,7 @@ export const metadata = pageMetadata(
 
 /**
  * The homepage is written as a sequence of visual worlds rather than a stack of
- * components: dusk, paper, street, ink, night, clay, dusk again. No two
+ * components: dusk, paper, ink, night, clay, dusk again. No two
  * consecutive sections share a background, a layout or a way of moving, which is
  * what keeps a long scroll feeling composed instead of repetitive.
  */
@@ -24,7 +23,6 @@ export default function Home() {
     <>
       <Hero />
       <Manifesto />
-      <Streetscape />
       <ProjectIndex />
       <AfterDark />
       <Principles />

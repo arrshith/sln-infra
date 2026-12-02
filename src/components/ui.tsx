@@ -83,7 +83,6 @@ export function ProjectCard({
         href={`/projects/${project.slug}`}
         className="project-image-link"
         aria-label={`Explore ${project.name}`}
-        data-cursor="Explore"
       >
         <div
           className="project-image"
