@@ -70,7 +70,10 @@ export default function RootLayout({
   };
   return (
     <html lang="en-IN" className={`${sans.variable} ${serif.variable}`}>
-      <body id="top">
+      {/* Extensions such as Grammarly add attributes to <body> before React
+          hydrates. This silences only this element's own attributes; real
+          mismatches in the tree below are still reported. */}
+      <body id="top" suppressHydrationWarning>
         <a className="skip-link" href="#main">
           Skip to content
         </a>

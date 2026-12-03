@@ -49,8 +49,3 @@ export type LeadFilter = {
 export function getRepository(): LeadRepository | null {
   return null;
 }
-
-/** Whether leads are durably stored in this deployment. */
-export function hasPersistence(): boolean {
-  return getRepository() !== null;
-}

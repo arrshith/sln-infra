@@ -12,9 +12,7 @@ import { projects, type Project, type ProjectStage } from "@/lib/content";
  * browsing, not navigating to a different subject.
  *
  * Stage counts are shown next to each tab so the state of the portfolio is
- * legible before you click. An empty stage reads "—" rather than "0" while
- * some projects are still unassigned, since "0" would imply they have nothing
- * under way.
+ * legible before you click.
  */
 const CITIES = ["All cities", "Bengaluru", "Hyderabad"] as const;
 
@@ -31,15 +29,10 @@ export function ProjectListing({
     (project) => city === "All cities" || project.city === city,
   );
 
-  const stagedCount = (value: ProjectStage) =>
-    projects.filter((project) => project.stage === value).length;
-  // While some projects have no stage yet, an empty stage is unknown, not
-  // zero: "00" under Ongoing would say SLN has nothing under way.
-  const anyUnstaged = projects.some((project) => !project.stage);
-  const countLabel = (value: ProjectStage) => {
-    const n = stagedCount(value);
-    return n === 0 && anyUnstaged ? "—" : String(n).padStart(2, "0");
-  };
+  const countLabel = (value: ProjectStage) =>
+    String(
+      projects.filter((project) => project.stage === value).length,
+    ).padStart(2, "0");
 
   return (
     <>
@@ -120,9 +113,8 @@ export function ProjectListing({
 }
 
 /**
- * Nothing to show. Which is a real state worth designing, not an error: either
- * SLN has not yet told us which communities sit at this stage, or the city
- * filter has excluded them all.
+ * Nothing to show: a stage with no communities, or a city filter that has
+ * excluded them all. A real state worth designing, not an error.
  */
 function EmptyStage({
   stage,
@@ -131,13 +123,6 @@ function EmptyStage({
   stage?: ProjectStage;
   city: string;
 }) {
-  // Nothing at this stage at all, and some projects still have no stage: the
-  // answer isn't known yet. (A city filter emptying a stage is a real "none".)
-  const unassigned =
-    stage &&
-    !projects.some((project) => project.stage === stage) &&
-    projects.some((project) => !project.stage);
-
   return (
     <div className="stage-empty">
       <p className="label muted">
@@ -145,11 +130,9 @@ function EmptyStage({
         <span className="label-sep">/</span> Nothing listed
       </p>
       <p className="stage-empty-line">
-        {unassigned
-          ? "We are confirming which communities sit at this stage. In the meantime, the full portfolio is here."
-          : city !== "All cities"
-            ? `No communities at this stage in ${city} right now.`
-            : "No communities at this stage right now."}
+        {city !== "All cities"
+          ? `No communities at this stage in ${city} right now.`
+          : "No communities at this stage right now."}
       </p>
       <Link href="/projects" className="text-link">
         View all projects <Arrow />

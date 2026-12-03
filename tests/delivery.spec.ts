@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-// The enquiry popup opens 8s into a visit; these tests are about other things.
+// The enquiry popup opens 6s into a visit; these tests are about other things.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     // Also runs in sandboxed frames (the blocked map), where storage throws.
     try {
-      localStorage.setItem("sln-enquiry-popup", String(Date.now()));
+      sessionStorage.setItem("sln-enquiry-popup", "1");
     } catch {}
   });
 });

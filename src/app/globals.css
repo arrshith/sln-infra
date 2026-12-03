@@ -4424,3 +4424,459 @@ em {
     clip-path: none;
   }
 }
+
+/* ==========================================================================
+   PROJECT CATALOGUE SECTIONS
+
+   Built from what a project's catalogue states: the story, why to choose it,
+   the villa, grouped amenities, the configurations table, the specification
+   and the neighbourhood. Same sheet, same rules, same three voices; each
+   section takes a different layout so a long project page keeps its rhythm.
+   ========================================================================== */
+
+/* --- overview ------------------------------------------------------------ */
+
+.detail-story {
+  display: grid;
+  gap: 1em;
+  max-width: 62ch;
+  margin-top: clamp(22px, 2.6vw, 34px);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
+}
+
+.project-approvals {
+  margin-top: 22px;
+}
+
+/* --- why choose: numbered notes on the dark sheet ----------------------- */
+
+.highlights-section {
+  background: var(--ink);
+  color: var(--paper);
+  --muted-fg: var(--stone-lt);
+  --accent-fg: var(--amber-lt);
+}
+
+.highlights-section h2 em {
+  color: var(--amber-lt);
+}
+
+.highlights-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: clamp(36px, 6vw, 110px);
+  align-items: start;
+}
+
+/* The heading holds its place while the notes run past it. */
+.highlights-head {
+  position: sticky;
+  top: clamp(90px, 12vh, 130px);
+}
+
+.highlights-head h2 {
+  margin-top: 16px;
+}
+
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(36px, 4.5vw, 70px) clamp(26px, 4vw, 64px);
+}
+
+.highlights li {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-light);
+}
+
+/* The second column sits lower, as the gallery's does. */
+.highlights li:nth-child(even) {
+  margin-top: clamp(0px, 4vw, 56px);
+}
+
+.highlights h3 {
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.highlights p {
+  max-width: 40ch;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--stone-lt);
+}
+
+/* --- the villa: one running line of annotation, then the notes ---------- */
+
+.villa-features {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 1240px;
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.45rem, 2.6vw, 2.5rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.villa-features li:not(:last-child)::after {
+  content: "/";
+  margin-inline: 0.42em;
+  font-style: italic;
+  color: var(--accent-fg);
+}
+
+.villa-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(26px, 4vw, 64px);
+  margin-top: clamp(48px, 6vw, 90px);
+}
+
+.villa-notes > div {
+  padding-block: 20px 26px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.villa-notes dt {
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.villa-notes dd {
+  max-width: 34ch;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted-fg);
+}
+
+.villa-caveat,
+.plans-note,
+.connectivity-note {
+  margin-top: 26px;
+  font-size: 0.8rem;
+  color: var(--muted-fg);
+}
+
+/* --- amenities, grouped as the catalogue groups them --------------------- */
+
+.amenity-groups {
+  display: grid;
+  gap: clamp(56px, 8vw, 120px);
+}
+
+.amenity-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: start;
+  padding-top: 28px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.amenity-group[data-illustrated="true"] .amenity-group-head {
+  position: sticky;
+  top: clamp(90px, 12vh, 130px);
+}
+
+.amenity-group-head h3 {
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.amenity-group-head p {
+  max-width: 38ch;
+  margin-top: 14px;
+  color: var(--muted-fg);
+}
+
+.amenity-group-head figure {
+  position: relative;
+  overflow: hidden;
+  margin: clamp(22px, 3vw, 34px) 0 0;
+  background: var(--paper-warm);
+}
+
+.amenity-group-head figure img {
+  object-fit: cover;
+}
+
+/* The schedule's first row would double the group's own rule. */
+.amenity-group .amenity-schedule > div:first-child,
+.amenity-group .amenity-schedule > div:nth-child(2) {
+  padding-top: 0;
+}
+
+/* --- configurations table: also the plan switch -------------------------- */
+
+.plans-schedule {
+  display: grid;
+  margin-bottom: clamp(30px, 4vw, 48px);
+  border-top: 1px solid var(--line-strong);
+}
+
+.plans-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1fr)
+    minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  width: 100%;
+  padding: 14px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.35s var(--ease),
+    color 0.35s var(--ease);
+}
+
+.plans-row-head {
+  padding-block: 12px;
+}
+
+button.plans-row {
+  cursor: pointer;
+}
+
+button.plans-row:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+button.plans-row[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button.plans-row:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+
+.plans-row-name {
+  font-family: var(--font-serif), serif;
+  font-size: 1.25rem;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+/* --- master plan notes --------------------------------------------------- */
+
+.masterplan-notes {
+  max-width: 36ch;
+  margin-block: 20px 6px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.masterplan-notes li {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+/* --- specification: grouped by trade, set in columns --------------------- */
+
+.specs-section {
+  background: var(--paper-warm);
+}
+
+.specs {
+  columns: 3 260px;
+  column-gap: clamp(28px, 4vw, 64px);
+}
+
+.specs-group {
+  break-inside: avoid;
+  margin-bottom: clamp(30px, 3.5vw, 46px);
+  padding-top: 18px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.specs-group h3 {
+  color: var(--accent-fg);
+}
+
+.specs-group ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* A dimension tick, not a bullet. */
+.specs-group li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.specs-group li::before {
+  content: "";
+  position: absolute;
+  top: 0.75em;
+  left: 0;
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+/* --- neighbourhood and site address -------------------------------------- */
+
+.connectivity-lede {
+  max-width: 60ch;
+  margin-top: 18px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted-fg);
+}
+
+.location-address {
+  display: grid;
+  gap: 8px;
+  max-width: 40ch;
+  margin-top: 26px;
+  font-size: 0.95rem;
+  font-style: normal;
+  line-height: 1.5;
+  color: color-mix(in srgb, #fff 78%, transparent);
+}
+
+/* --- gallery: a note per category, portrait photographs three to a row --- */
+
+.gallery-note {
+  margin-bottom: clamp(18px, 2vw, 26px);
+}
+
+.gallery-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.gallery-grid figure[data-span="half"] {
+  grid-column: span 3;
+}
+
+.gallery-grid figure[data-span="third"] {
+  grid-column: span 2;
+  margin-top: 0;
+}
+
+.gallery-grid figure[data-span="third"]:nth-child(3n + 2) {
+  margin-top: clamp(24px, 5vw, 76px);
+}
+
+@media (max-width: 1100px) {
+  .highlights-layout,
+  .amenity-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .highlights-head,
+  .amenity-group[data-illustrated="true"] .amenity-group-head {
+    position: static;
+  }
+
+  .villa-notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .highlights,
+  .villa-notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .highlights li:nth-child(even) {
+    margin-top: 0;
+  }
+
+  .amenity-group .amenity-schedule > div:nth-child(2) {
+    padding-top: clamp(14px, 1.8vw, 20px);
+  }
+
+  /* Each row becomes a small card of labelled figures. */
+  .plans-row-head {
+    display: none;
+  }
+
+  .plans-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+    padding: 16px 12px;
+  }
+
+  .plans-row-name {
+    grid-column: 1 / -1;
+  }
+
+  .plans-row [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: var(--t-label);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.62;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gallery-grid figure[data-span="half"] {
+    grid-column: 1 / -1;
+  }
+
+  .gallery-grid figure[data-span="third"] {
+    grid-column: span 1;
+  }
+
+  .gallery-grid figure[data-span="third"]:nth-child(3n + 2) {
+    margin-top: 0;
+  }
+
+  .gallery-grid figure[data-span="third"]:nth-child(even) {
+    margin-top: 28px;
+  }
+}
+
+/* A stitched plan sheet is four drawings wide: it gets the full measure, and
+   its figures run in a row beneath it. */
+.plans-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.plans-plate {
+  scroll-margin-top: 90px;
+}
+
+.plans-meta dl {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  column-gap: clamp(20px, 3vw, 44px);
+}
+
+.plans-meta .text-link {
+  display: inline-flex;
+}
+
+/* The notes' own sequence, kept apart from the sheet's section references. */
+.highlight-num {
+  color: var(--accent-fg);
+  font-variant-numeric: tabular-nums;
+}

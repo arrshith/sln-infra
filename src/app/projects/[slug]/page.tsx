@@ -3,7 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow, ContactCTA, ProjectCard } from "@/components/ui";
 import { Gallery } from "@/components/project/gallery";
-import { Amenities } from "@/components/project/amenities";
+import { Amenities, AmenityGroups } from "@/components/project/amenities";
+import {
+  Highlights,
+  Specifications,
+  VillaFeatures,
+} from "@/components/project/catalogue";
 import { Connectivity } from "@/components/project/connectivity";
 import { FloorPlans } from "@/components/project/floor-plans";
 import { ReraPanel } from "@/components/project/rera";
@@ -56,22 +61,39 @@ export default async function ProjectPage({
 
   const galleries = project.galleries.filter((g) => g.items.length > 0);
   const plans = (project.configurations ?? []).filter((c) => c.floorPlan);
+  const amenityGroups = project.amenityGroups?.filter((g) => g.items.length);
+  const shortName = project.name.replace(/^SLN /, "");
 
   // Reading order. Each entry survives only if it has something to show.
   const sections = [
     { id: "overview", label: "Overview", show: true },
     {
+      id: "highlights",
+      label: "Why choose",
+      show: Boolean(project.highlights?.length),
+    },
+    {
       id: "explore",
       label: "Explore",
       show: Boolean(project.immersive?.length),
     },
+    { id: "villa", label: "The villa", show: Boolean(project.villa) },
     { id: "gallery", label: "Gallery", show: galleries.length > 0 },
-    { id: "amenities", label: "Amenities", show: project.amenities.length > 0 },
+    {
+      id: "amenities",
+      label: "Amenities",
+      show: Boolean(amenityGroups?.length) || project.amenities.length > 0,
+    },
     { id: "plans", label: "Floor plans", show: plans.length > 0 },
     {
       id: "masterplan",
       label: "Master plan",
       show: Boolean(project.masterPlan),
+    },
+    {
+      id: "specifications",
+      label: "Specifications",
+      show: Boolean(project.specifications?.length),
     },
     { id: "emi", label: "EMI", show: true },
     {
@@ -176,6 +198,13 @@ export default async function ProjectPage({
               {project.headline}
             </RevealText>
             <p>{project.description}</p>
+            {project.story && (
+              <div className="detail-story">
+                {project.story.map((paragraph) => (
+                  <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -189,7 +218,27 @@ export default async function ProjectPage({
             ))}
           </dl>
         </Reveal>
+        {project.approvals && (
+          <p className="project-approvals label muted">{project.approvals}</p>
+        )}
       </section>
+
+      {project.highlights && project.highlights.length > 0 && (
+        <section id="highlights" className="highlights-section section-pad">
+          <div className="sheet highlights-layout">
+            <div className="highlights-head">
+              <p className="label">
+                <span className="label-num">{number("highlights")}</span>
+                <span className="label-sep">/</span> Why choose
+              </p>
+              <RevealText as="h2" mode="lines">
+                Why <em>{shortName}.</em>
+              </RevealText>
+            </div>
+            <Highlights items={project.highlights} />
+          </div>
+        </section>
+      )}
 
       {project.immersive && project.immersive.length > 0 && (
         <section id="explore" className="explore-section section-pad">
@@ -218,6 +267,31 @@ export default async function ProjectPage({
         </section>
       )}
 
+      {project.villa && (
+        <section id="villa" className="sheet section-pad">
+          <div className="section-heading">
+            <div>
+              <p className="label muted">
+                <span className="label-num">{number("villa")}</span>
+                <span className="label-sep">/</span> The villa
+              </p>
+              <RevealText as="h2" mode="lines">
+                Light, privacy
+                <br />
+                <em>and green.</em>
+              </RevealText>
+            </div>
+          </div>
+          <VillaFeatures
+            features={project.villa.features}
+            notes={project.villa.notes}
+          />
+          <p className="villa-caveat">
+            Features vary by plan. The floor plans show each home in full.
+          </p>
+        </section>
+      )}
+
       {galleries.length > 0 && (
         <section id="gallery" className="gallery-section section-pad">
           <div>
@@ -231,14 +305,13 @@ export default async function ProjectPage({
                   A sense of <em>place.</em>
                 </RevealText>
               </div>
-              <span className="label muted">Architectural visualisations</span>
             </div>
             <Gallery categories={galleries} title={project.name} />
           </div>
         </section>
       )}
 
-      {project.amenities.length > 0 && (
+      {(amenityGroups?.length || project.amenities.length > 0) && (
         <section id="amenities" className="sheet section-pad">
           <div className="section-heading">
             <div>
@@ -254,7 +327,11 @@ export default async function ProjectPage({
               </RevealText>
             </div>
           </div>
-          <Amenities items={project.amenities} />
+          {amenityGroups?.length ? (
+            <AmenityGroups groups={amenityGroups} />
+          ) : (
+            <Amenities items={project.amenities} />
+          )}
         </section>
       )}
 
@@ -265,7 +342,7 @@ export default async function ProjectPage({
               <div>
                 <p className="label muted">
                   <span className="label-num">{number("plans")}</span>
-                  <span className="label-sep">/</span> The plan
+                  <span className="label-sep">/</span> Configurations
                 </p>
                 <RevealText as="h2" mode="lines">
                   Drawn to <em>live in.</em>
@@ -277,6 +354,11 @@ export default async function ProjectPage({
               projectName={project.name}
               projectSlug={project.slug}
             />
+            <p className="plans-note">
+              Areas and plot numbers as published in SLN&rsquo;s catalogue.
+              Plans are indicative; confirm the plan for a specific plot with
+              our team.
+            </p>
           </div>
         </section>
       )}
@@ -293,7 +375,17 @@ export default async function ProjectPage({
               <br />
               <em>planned.</em>
             </RevealText>
-            <p>Explore the layout of the community.</p>
+            <p>
+              {project.masterPlan.caption ??
+                "Explore the layout of the community."}
+            </p>
+            {project.masterPlanNotes && (
+              <ul className="masterplan-notes">
+                {project.masterPlanNotes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            )}
             <a
               className="text-link"
               href={project.masterPlan.src}
@@ -319,6 +411,25 @@ export default async function ProjectPage({
               loading="lazy"
             />
           </a>
+        </section>
+      )}
+
+      {project.specifications && project.specifications.length > 0 && (
+        <section id="specifications" className="specs-section section-pad">
+          <div className="sheet">
+            <div className="section-heading">
+              <div>
+                <p className="label muted">
+                  <span className="label-num">{number("specifications")}</span>
+                  <span className="label-sep">/</span> How it is built
+                </p>
+                <RevealText as="h2" mode="lines">
+                  The <em>specification.</em>
+                </RevealText>
+              </div>
+            </div>
+            <Specifications groups={project.specifications} />
+          </div>
         </section>
       )}
 
@@ -353,9 +464,15 @@ export default async function ProjectPage({
               <RevealText as="h2" mode="lines">
                 The neighbourhood, <em>measured.</em>
               </RevealText>
+              {project.locality && (
+                <p className="connectivity-lede">{project.locality}</p>
+              )}
             </div>
           </div>
           <Connectivity items={project.connectivity} />
+          <p className="connectivity-note">
+            Approximate travel times, as published by SLN Infra.
+          </p>
         </section>
       )}
 
@@ -396,6 +513,12 @@ export default async function ProjectPage({
               Come and get a feel for the neighbourhood. Our team can help you
               plan your visit.
             </p>
+            {project.address && (
+              <address className="location-address">
+                <span className="label label-light">Site address</span>
+                {project.address}
+              </address>
+            )}
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
                 `${project.name} ${project.location} ${project.city}`,

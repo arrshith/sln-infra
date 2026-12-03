@@ -51,10 +51,6 @@ export const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export const isTouch = () =>
-  typeof window !== "undefined" &&
-  (window.matchMedia("(hover: none)").matches || navigator.maxTouchPoints > 0);
-
 /** Breakpoints shared by CSS and gsap.matchMedia(). */
 export const MQ = {
   desktop: "(min-width: 1024px)",

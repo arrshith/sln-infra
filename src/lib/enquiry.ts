@@ -65,7 +65,9 @@ export function validateEnquiry(
       error: "Enter a valid phone number, including your country code.",
     };
   // The popup asks for email but doesn't require it; anywhere else it's
-  // required. If one is given, it still has to be a real address.
+  // required. If one is given, it still has to be a real address. `source` is
+  // a client hint, so a direct API call can skip email too: downstream code
+  // must never assume a lead has one (duplicates.ts falls back to phone).
   const emailOptional = input.source === "popup";
   if (
     (data.email || !emailOptional) &&

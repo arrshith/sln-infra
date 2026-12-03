@@ -32,17 +32,6 @@ export type LeadStatus =
   | "lost"
   | "duplicate";
 
-export const LEAD_STATUSES: LeadStatus[] = [
-  "new",
-  "contacted",
-  "qualified",
-  "site_visit",
-  "negotiation",
-  "booked",
-  "lost",
-  "duplicate",
-];
-
 export type Lead = {
   id: string;
   name: string;

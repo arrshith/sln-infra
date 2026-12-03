@@ -10,22 +10,22 @@ import type { ConnectivityCategory, ConnectivityItem } from "@/lib/content";
  * useful — but it is shown without a figure rather than with an invented one.
  */
 const ORDER: ConnectivityCategory[] = [
-  "schools",
-  "hospitals",
-  "retail",
   "transport",
   "highways",
   "business",
+  "schools",
+  "hospitals",
+  "retail",
   "other",
 ];
 
 const LABEL: Record<ConnectivityCategory, string> = {
   schools: "Schools",
   hospitals: "Hospitals",
-  retail: "Shopping",
+  retail: "Shopping & leisure",
   transport: "Transport",
   highways: "Highways",
-  business: "Work",
+  business: "IT parks",
   other: "Nearby",
 };
 

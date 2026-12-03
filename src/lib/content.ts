@@ -49,10 +49,16 @@ export type Project = {
   status: string;
   /** The lifecycle stage the listing routes group by, as confirmed by SLN. */
   stage?: ProjectStage;
-  /** Surfaced ahead of the others on the homepage. Awaiting SLN. */
-  featured?: boolean;
   headline: string;
   description: string;
+  /** The longer account of the community, a paragraph per idea. */
+  story?: string[];
+  /** Approvals and registration, as the catalogue states them. */
+  approvals?: string;
+  /** The reasons to choose this community, each one traceable to a source. */
+  highlights?: Highlight[];
+  /** What every villa includes, and the design ideas behind it. */
+  villa?: { features: string[]; notes: Highlight[] };
   image: string;
   imageAlt: string;
   imageWidth: number;
@@ -66,6 +72,13 @@ export type Project = {
   facts: { label: string; value: string }[];
   amenities: Amenity[];
   /**
+   * Amenities grouped the way the catalogue presents them (outdoors, the
+   * clubhouse). When present, the page renders these instead of `amenities`.
+   */
+  amenityGroups?: AmenityGroup[];
+  /** Construction specification, grouped by trade. */
+  specifications?: SpecGroup[];
+  /**
    * Pictures grouped the way a buyer looks for them. Absent categories are
    * simply not offered — an empty "Interior" tab would promise photography
    * that does not exist.
@@ -76,8 +89,14 @@ export type Project = {
   /** Starting price, in SLN's own words. Seeds the EMI calculator. */
   priceFrom?: Money;
   connectivity?: ConnectivityItem[];
+  /** The neighbourhood in a paragraph, set above the connectivity lists. */
+  locality?: string;
+  /** The site address SLN publishes for visits. */
+  address?: string;
   rera?: Rera;
   masterPlan?: MediaItem;
+  /** Key points read off the master plan. */
+  masterPlanNotes?: string[];
   /** Brochures, specification sheets, approvals. */
   documents?: DocumentRef[];
   /**
@@ -89,6 +108,17 @@ export type Project = {
   seo?: Seo;
   source: string;
 };
+
+export type Highlight = { title: string; text: string };
+
+export type AmenityGroup = {
+  title: string;
+  intro?: string;
+  image?: MediaItem;
+  items: Amenity[];
+};
+
+export type SpecGroup = { title: string; items: string[] };
 
 /** An amenity as SLN describes it. Only the title is ever required. */
 export type Amenity = {
@@ -106,6 +136,8 @@ export type GalleryCategoryId =
 export type GalleryCategory = {
   id: GalleryCategoryId;
   label: string;
+  /** What kind of pictures these are: visualisations or photographs. */
+  note?: string;
   items: MediaItem[];
 };
 
@@ -124,7 +156,15 @@ export type Configuration = {
   /** e.g. "4 BHK Triplex" */
   label: string;
   bedrooms?: number;
+  /** e.g. "East facing" */
+  facing?: string;
+  /** Plot dimensions, e.g. "30′ × 50′" */
+  plotSize?: string;
+  /** Plot numbers this plan applies to, as printed in the catalogue. */
+  plots?: string;
   builtUpArea?: string;
+  /** Some catalogues quote super built-up rather than built-up area. */
+  superBuiltUpArea?: string;
   plotArea?: string;
   priceFrom?: Money;
   floorPlan?: MediaItem;
@@ -197,9 +237,169 @@ export type Seo = {
   ogImage?: string;
 };
 
+/** A stitched floor-plan sheet: every level of one plan, side by side. */
+function auraPlan(slug: string, width: number, height: number, what: string): MediaItem {
+  return {
+    src: `/images/projects/nidhi-aura/plan-${slug}.webp`,
+    width,
+    height,
+    alt: `Floor plans, every level, for the ${what}`,
+  };
+}
+
+function palmsPlan(slug: string, width: number, height: number, what: string): MediaItem {
+  return {
+    src: `/images/projects/nidhi-palms/plan-${slug}.webp`,
+    width,
+    height,
+    alt: `Floor plans, every level, for the ${what}`,
+  };
+}
+
+function palmsInterior(name: string, alt: string, caption: string): MediaItem {
+  return {
+    src: `/images/projects/nidhi-palms/interior-${name}.webp`,
+    width: 1350,
+    height: 1800,
+    alt: `Photograph of a Nidhi Palms interior: ${alt.charAt(0).toLowerCase()}${alt.slice(1)}`,
+    caption,
+  };
+}
+
+/**
+ * The construction specification. The Nidhi Palms catalogue (pp. 44–45) and
+ * the Nidhi Aura catalogue (pp. 52–53) each print this list, word for word the
+ * same, so it is stated once and used by both. Wording is SLN's, with spelling
+ * corrected; nothing is added.
+ */
+const CATALOGUE_SPECIFICATIONS: SpecGroup[] = [
+  {
+    title: "Structure",
+    items: [
+      "Seismic Zone II compliant RCC framed structure",
+      "100 mm / 150 mm solid block masonry walls",
+    ],
+  },
+  {
+    title: "Flooring",
+    items: [
+      "Imported (Italian) marble in living, dining and kitchen",
+      "Quality wooden flooring in all bedrooms",
+      "Terrace in matt finish / cement",
+      "Anti-skid tiles in sit-outs and balconies",
+    ],
+  },
+  {
+    title: "Doors",
+    items: [
+      "9 ft high teak wood door frames",
+      "Teak-finish engineered wooden shutters with polish",
+      "ISI-approved hardware",
+      "Godrej locks or equivalent brand",
+      "Quality handles",
+    ],
+  },
+  {
+    title: "Windows",
+    items: ["3-track UPVC windows with clear glass and mosquito mesh"],
+  },
+  {
+    title: "Toilets",
+    items: [
+      "Anti-skid tile flooring",
+      "Designer glazed tile dadoing",
+      "Wall-mounted EWC",
+      "Wash basin with granite counter, as per drawing",
+      "Gold CP fixtures",
+      "Astral or Birla (or equivalent) plumbing fixtures",
+    ],
+  },
+  {
+    title: "Kitchen & utility",
+    items: [
+      "Electrical and plumbing points for a water purifier, washing machine, dishwasher and mixer-grinder, as per the architectural design",
+      "Outside provision for a gas cylinder point, with piping",
+      "Vitrified tile dadoing to 3 ft in the utility",
+    ],
+  },
+  {
+    title: "Electrical",
+    items: [
+      "Sufficient electrical points in all rooms",
+      "Fire-resistant copper wiring",
+      "Designer modular switches",
+      "AC points in all bedrooms and the living and dining areas",
+    ],
+  },
+  {
+    title: "Power backup",
+    items: ["Full backup for fans and lights only"],
+  },
+  {
+    title: "Water supply",
+    items: [
+      "Supply through a primary water softener plant",
+      "2 borewells",
+      "25 rainwater harvesting pits",
+      "Hydro-pneumatic system",
+    ],
+  },
+  {
+    title: "Sanitation",
+    items: ["Underground drainage connected to an STP"],
+  },
+];
+
+/**
+ * "The hallmark of villa living" — the villa features page both catalogues
+ * print (Palms p. 28, Aura p. 28). Individual plans vary; the floor plans are
+ * the authority for any one home.
+ */
+const CATALOGUE_VILLA_FEATURES = [
+  "3 & 4 bedrooms",
+  "Living area with a separate dining hall",
+  "2 family living areas, on the first and second floors",
+  "Home theatre room",
+  "Terrace garden",
+  "Car parking",
+  "Provision for a lift",
+  "Garden wrapping around three sides",
+  "2 balconies, on the first and second floors",
+];
+
+/** "Crafted by connoisseurs" (Palms p. 31, Aura p. 31), restated plainly. */
+const CATALOGUE_DESIGN_NOTES: Highlight[] = [
+  {
+    title: "Daylight first",
+    text: "Layouts are planned to draw in sunlight while conserving energy.",
+  },
+  {
+    title: "Semi-open walls",
+    text: "Light comes in, while the rooms stay shaded from direct sun.",
+  },
+  {
+    title: "Strip windows",
+    text: "Slim windows bring in light, with blinds for privacy.",
+  },
+  {
+    title: "Room between homes",
+    text: "Villas are spaced with set-back areas, for privacy at every turn.",
+  },
+  {
+    title: "Walk-in wardrobes",
+    text: "Dressing areas beside the bedrooms, as drawn on the plans.",
+  },
+  {
+    title: "Premium fixtures",
+    text: "Premium fittings throughout, as listed in the specification.",
+  },
+];
+
 // Source inventory and unresolved fields: docs/discovery.md.
 export const projects: Project[] = [
   {
+    // Source: client-supplied "Nidhi Aura" folder — SLN NIDHI AURA brochure
+    // (60 pp.), floor plans (20 pp.), master plan, RERA certificate, renders.
     slug: "nidhi-aura",
     name: "SLN Nidhi Aura",
     city: "Bengaluru",
@@ -207,9 +407,42 @@ export const projects: Project[] = [
     category: "3 & 4 bedroom villas",
     status: "Enquire for availability",
     stage: "ongoing",
-    headline: "A quieter rhythm. A richer everyday.",
+    headline: "Eighty-eight villas. Ten ways to live in them.",
     description:
-      "A community of 88 villas across 4.7 acres in Varthur. Contemporary architecture, landscaped gardens and spaces for recreation come together in homes designed around everyday life.",
+      "88 villas across 4.7 acres in Varthur, East Bengaluru. Three- and four-bedroom homes in Premium and Standard plans, on plots of 900 to 1,500 sq. ft., with a clubhouse, pool, parks and a multipurpose court. BMRDA approved and RERA registered.",
+    story: [
+      "Varthur sits on the fast-growing stretch of East Bengaluru between Whitefield, Sarjapur Road and the Outer Ring Road. ITPL, EPIP Zone and the tech parks of Bellandur are close by, and the upcoming metro and the STRR add to its reach.",
+      "SLN Nidhi Aura is planned as 88 villas across 4.7 acres, laid out along 9 m wide internal roads with three entry and exit points. The clubhouse, pool and multipurpose court sit together at one end of the site, with a park and the kids’ play area beside them.",
+      "Homes come in three and four bedrooms, each in a Premium and a Standard plan, facing east, west or north. Every plan rises from a ground or stilt floor through two upper floors to a terrace, with provision for a lift serving each level.",
+    ],
+    approvals: "BMRDA approved · RERA registered",
+    highlights: [
+      {
+        title: "Ten floor plans",
+        text: "Three- and four-bedroom villas, each in a Premium and a Standard version, on 30′ × 30′, 30′ × 40′ and 30′ × 50′ plots.",
+      },
+      {
+        title: "A full clubhouse",
+        text: "Gym, yoga and meditation centre, steam room and sauna, snooker, table tennis, a games room, library, meeting room and party hall.",
+      },
+      {
+        title: "Planned around green",
+        text: "Landscaped parks, sprawling lawns, a jogging track and paved pathways, with a pets park and a kids’ play area.",
+      },
+      {
+        title: "Water, handled on site",
+        text: "A primary water softener plant, two borewells, 25 rainwater harvesting pits, a water treatment plant and an STP.",
+      },
+      {
+        title: "Vaastu-compliant homes",
+        text: "Every villa is oriented as per Vaastu guidelines.",
+      },
+      {
+        title: "Schools minutes away",
+        text: "The Anekam School is 4 minutes away and The Green Garden School 5, with Whitefield Railway Station about 20.",
+      },
+    ],
+    villa: { features: CATALOGUE_VILLA_FEATURES, notes: CATALOGUE_DESIGN_NOTES },
     image: "/images/aura-5.webp",
     elevation: {
       src: "/images/aura-6.webp",
@@ -224,39 +457,240 @@ export const projects: Project[] = [
     facts: [
       { label: "Community", value: "88 villas" },
       { label: "Land area", value: "4.7 acres" },
-      { label: "Homes", value: "3 & 4 bedrooms" },
-      { label: "Location", value: "Varthur, Bengaluru" },
+      { label: "Homes", value: "3 & 4 BHK" },
+      { label: "Plots", value: "900 to 1,500 sq. ft." },
     ],
-    amenities: [
-      { title: "Swimming pool" },
-      { title: "Clubhouse" },
-      { title: "Fitness centre" },
-      { title: "Yoga lawn" },
-      { title: "Children’s play area" },
-      { title: "Jogging track" },
-      { title: "Landscaped gardens" },
-      { title: "Multipurpose play courts" },
-      { title: "Community hall" },
-      { title: "24-hour security" },
+    amenities: [],
+    amenityGroups: [
+      {
+        title: "Outdoors",
+        intro:
+          "Open space runs through the plan: parks and lawns, a jogging track, and a pool and court beside the clubhouse.",
+        image: {
+          src: "/images/projects/nidhi-aura/aerial.webp",
+          width: 1818,
+          height: 1341,
+          alt: "Aerial visualisation of SLN Nidhi Aura, with rows of villas around the pool, multipurpose court and landscaped gardens",
+        },
+        items: [
+          { title: "Swimming pool" },
+          {
+            title: "Kids’ play area",
+            description:
+              "Space for children to play, with seating close by for parents.",
+          },
+          {
+            title: "Landscaped parks",
+            description: "For a morning jog or an evening walk.",
+          },
+          {
+            title: "Jogging track",
+            description: "A scenic track through the greenery.",
+          },
+          {
+            title: "Multipurpose court",
+            description: "Basketball, badminton or volleyball.",
+          },
+          {
+            title: "Sprawling lawns",
+            description: "Soft grass to sit back on.",
+          },
+          {
+            title: "Paved pathways",
+            description: "Shaded by the trees that line them.",
+          },
+          { title: "Pets park", description: "Open space for a game of fetch." },
+          {
+            title: "Seating areas",
+            description: "Benches set among the green.",
+          },
+        ],
+      },
+      {
+        title: "The clubhouse",
+        intro:
+          "Business, wellness and leisure under one roof, designed and maintained for everyday use.",
+        items: [
+          { title: "Gym", description: "A space to train and push your limits." },
+          {
+            title: "Yoga & meditation centre",
+            description: "A calm, sunlit room for practice.",
+          },
+          {
+            title: "Steam room & sauna",
+            description: "Warmth after a workout or a swim.",
+          },
+          { title: "Snooker room" },
+          { title: "Table tennis" },
+          { title: "Games room" },
+          {
+            title: "Library",
+            description: "A quiet reading room.",
+          },
+          {
+            title: "Meeting room",
+            description: "Meet associates without leaving home.",
+          },
+          {
+            title: "Party hall",
+            description: "For milestone celebrations.",
+          },
+        ],
+      },
+    ],
+    specifications: CATALOGUE_SPECIFICATIONS,
+    configurations: [
+      {
+        id: "4bhk-premium-north-30x50",
+        label: "4 BHK Premium",
+        bedrooms: 4,
+        facing: "North facing",
+        plotSize: "30′ × 50′",
+        plots: "03 to 05 & west-facing plots",
+        plotArea: "1,500 sq. ft.",
+        superBuiltUpArea: "3,595 sq. ft.",
+        floorPlan: auraPlan("4bhk-premium-north-30x50", 2410, 1242, "4 BHK Premium north-facing villa on a 30′ × 50′ plot"),
+      },
+      {
+        id: "3bhk-standard-north-30x50",
+        label: "3 BHK Standard",
+        bedrooms: 3,
+        facing: "North facing",
+        plotSize: "30′ × 50′",
+        plots: "West-facing plots",
+        plotArea: "1,500 sq. ft.",
+        superBuiltUpArea: "3,502 sq. ft.",
+        floorPlan: auraPlan("3bhk-standard-north-30x50", 2416, 1242, "3 BHK Standard north-facing villa on a 30′ × 50′ plot"),
+      },
+      {
+        id: "4bhk-premium-east-30x50",
+        label: "4 BHK Premium",
+        bedrooms: 4,
+        facing: "East facing",
+        plotSize: "30′ × 50′",
+        plots: "East-facing plots",
+        plotArea: "1,500 sq. ft.",
+        superBuiltUpArea: "3,692 sq. ft.",
+        floorPlan: auraPlan("4bhk-premium-east-30x50", 2407, 1242, "4 BHK Premium east-facing villa on a 30′ × 50′ plot"),
+      },
+      {
+        id: "3bhk-standard-east-30x50",
+        label: "3 BHK Standard",
+        bedrooms: 3,
+        facing: "East facing",
+        plotSize: "30′ × 50′",
+        plots: "East-facing plots",
+        plotArea: "1,500 sq. ft.",
+        superBuiltUpArea: "3,521 sq. ft.",
+        floorPlan: auraPlan("3bhk-standard-east-30x50", 2434, 1242, "3 BHK Standard east-facing villa on a 30′ × 50′ plot"),
+      },
+      {
+        id: "4bhk-premium-west-30x40",
+        label: "4 BHK Premium",
+        bedrooms: 4,
+        facing: "West facing",
+        plotSize: "30′ × 40′",
+        plots: "26 to 36, 58 to 62 & 64 to 72",
+        plotArea: "1,200 sq. ft.",
+        superBuiltUpArea: "3,040 sq. ft.",
+        floorPlan: auraPlan("4bhk-premium-west-30x40", 2520, 1242, "4 BHK Premium west-facing villa on a 30′ × 40′ plot"),
+      },
+      {
+        id: "4bhk-standard-west-30x40",
+        label: "4 BHK Standard",
+        bedrooms: 4,
+        facing: "West facing",
+        plotSize: "30′ × 40′",
+        plots: "26 to 36, 58 to 62 & 64 to 72",
+        plotArea: "1,200 sq. ft.",
+        superBuiltUpArea: "2,887 sq. ft.",
+        floorPlan: auraPlan("4bhk-standard-west-30x40", 2623, 1242, "4 BHK Standard west-facing villa on a 30′ × 40′ plot"),
+      },
+      {
+        id: "4bhk-premium-east-30x40",
+        label: "4 BHK Premium",
+        bedrooms: 4,
+        facing: "East facing",
+        plotSize: "30′ × 40′",
+        plots: "13 to 23, 39 to 49 & 51 to 55",
+        plotArea: "1,200 sq. ft.",
+        superBuiltUpArea: "3,023 sq. ft.",
+        floorPlan: auraPlan("4bhk-premium-east-30x40", 2526, 1242, "4 BHK Premium east-facing villa on a 30′ × 40′ plot"),
+      },
+      {
+        id: "4bhk-standard-east-30x40",
+        label: "4 BHK Standard",
+        bedrooms: 4,
+        facing: "East facing",
+        plotSize: "30′ × 40′",
+        plots: "13 to 23, 39 to 49 & 51 to 55",
+        plotArea: "1,200 sq. ft.",
+        superBuiltUpArea: "2,853 sq. ft.",
+        floorPlan: auraPlan("4bhk-standard-east-30x40", 2604, 1242, "4 BHK Standard east-facing villa on a 30′ × 40′ plot"),
+      },
+      {
+        id: "3bhk-premium-east-30x30",
+        label: "3 BHK Premium",
+        bedrooms: 3,
+        facing: "East facing",
+        plotSize: "30′ × 30′",
+        plots: "81 to 88",
+        plotArea: "900 sq. ft.",
+        superBuiltUpArea: "2,255 sq. ft.",
+        floorPlan: auraPlan("3bhk-premium-east-30x30", 2618, 1243, "3 BHK Premium east-facing villa on a 30′ × 30′ plot"),
+      },
+      {
+        id: "3bhk-standard-east-30x30",
+        label: "3 BHK Standard",
+        bedrooms: 3,
+        facing: "East facing",
+        plotSize: "30′ × 30′",
+        plots: "81 to 88",
+        plotArea: "900 sq. ft.",
+        superBuiltUpArea: "2,130 sq. ft.",
+        floorPlan: auraPlan("3bhk-standard-east-30x30", 2666, 1243, "3 BHK Standard east-facing villa on a 30′ × 30′ plot"),
+      },
     ],
     galleries: [
       {
         id: "exterior",
         label: "Exterior",
+        note: "Architectural visualisations",
         items: [
           {
             src: "/images/aura-6.webp",
             width: 2400,
             height: 1660,
             alt: "Visualisation of the Nidhi Aura villa streetscape and landscaped front gardens",
-            caption: "A considered streetscape",
+            caption: "The streetscape",
+          },
+          {
+            src: "/images/projects/nidhi-aura/exterior-golden-hour.webp",
+            width: 1310,
+            height: 1200,
+            alt: "Visualisation of a Nidhi Aura villa at golden hour, with a slate-clad facade, glass balconies and warm wall lights",
+            caption: "A villa at golden hour",
+          },
+          {
+            src: "/images/projects/nidhi-aura/exterior-dusk-row.webp",
+            width: 1672,
+            height: 941,
+            alt: "Visualisation of a row of Nidhi Aura villas at dusk, lit facades reflected in the wet street",
+            caption: "The row at dusk",
           },
           {
             src: "/images/aura-5.webp",
             width: 2400,
             height: 1660,
             alt: "Visualisation of the Nidhi Aura villa facade, balconies and garden",
-            caption: "Room for light and greenery",
+            caption: "A single villa, from the street",
+          },
+          {
+            src: "/images/projects/nidhi-aura/aerial.webp",
+            width: 1818,
+            height: 1341,
+            alt: "Aerial visualisation of SLN Nidhi Aura, with rows of villas around the pool, multipurpose court and landscaped gardens",
+            caption: "The community from above",
           },
         ],
       },
@@ -289,20 +723,66 @@ export const projects: Project[] = [
         ],
       },
     ],
+    locality:
+      "An address on the vibrant stretch of East Bengaluru, with Whitefield, Sarjapur Road and the Outer Ring Road all close. Reputed schools, colleges and hospitals are nearby, and tech parks such as ITPL, EPIP Zone and Bellandur have made the area a hub for professionals.",
+    connectivity: [
+      { category: "highways", name: "Upcoming NH & STRR", travelTime: "15 mins" },
+      { category: "transport", name: "Whitefield Railway Station", travelTime: "20 mins" },
+      {
+        category: "transport",
+        name: "Varthur, Sarjapur (Marathahalli, Outer Ring Road)",
+        travelTime: "20 mins",
+      },
+      { category: "transport", name: "Malur, Chikka Tirupathi", travelTime: "25 mins" },
+      { category: "schools", name: "The Anekam School", travelTime: "4 mins" },
+      { category: "schools", name: "The Green Garden School", travelTime: "5 mins" },
+      { category: "schools", name: "The Prodigies International School", travelTime: "10 mins" },
+      { category: "schools", name: "VedaVihaan The Global School", travelTime: "14 mins" },
+      { category: "hospitals", name: "Sathya Sai Hospital", travelTime: "20 mins" },
+      { category: "hospitals", name: "Vydehi Hospital", travelTime: "25 mins" },
+      { category: "hospitals", name: "Manipal Hospital", travelTime: "30 mins" },
+      { category: "hospitals", name: "Cloudnine Hospital", travelTime: "30 mins" },
+      { category: "retail", name: "Nexus Whitefield", travelTime: "15 mins" },
+      { category: "retail", name: "Nexus Shantiniketan", travelTime: "20 mins" },
+      { category: "retail", name: "Phoenix Marketcity", travelTime: "30 mins" },
+      { category: "retail", name: "VR Bengaluru", travelTime: "35 mins" },
+      { category: "business", name: "Prestige Tech Forest", travelTime: "20 mins" },
+      { category: "business", name: "ITPL", travelTime: "25 mins" },
+      { category: "business", name: "Divyashree Technopark", travelTime: "28 mins" },
+      { category: "business", name: "Kalyani Techpark", travelTime: "30 mins" },
+    ],
+    address:
+      "Off Muthasandra Main Road, Kotur Village, Varthur, Bengaluru, Karnataka 560087",
     source:
-      "https://slninfra.com/properties/sln-nidhi-aura-property-for-sale-in-varthur-bangalore-5",
+      "Client-supplied Nidhi Aura catalogue; https://slninfra.com/properties/sln-nidhi-aura-property-for-sale-in-varthur-bangalore-5",
     rera: {
       number: "PRM/KA/RERA/1250/304/PR/060825/007973",
       authorityUrl: "https://rera.karnataka.gov.in/",
+      certificate: {
+        label: "RERA registration certificate (PDF)",
+        href: "/documents/nidhi-aura-rera-certificate.pdf",
+        kind: "pdf",
+      },
     },
     masterPlan: {
-      src: "/images/aura-4.webp",
-      width: 1005,
-      height: 705,
-      alt: "SLN Nidhi Aura master plan showing villa plots, internal roads and shared spaces",
+      src: "/images/projects/nidhi-aura/master-plan.webp",
+      width: 2361,
+      height: 1776,
+      alt: "SLN Nidhi Aura master plan: numbered villa plots along 9 m wide roads, with the clubhouse, pool area, multipurpose court, parks, kids’ play area, water treatment plant and STP",
+      caption:
+        "Numbered plots of 1,200 and 1,500 sq. ft., plus odd sites, along 9 m wide internal roads.",
     },
+    masterPlanNotes: [
+      "Three entry and exit points",
+      "Clubhouse, pool area and multipurpose court",
+      "Parks and a kids’ play area",
+      "Water treatment plant and STP",
+    ],
   },
   {
+    // Source: client-supplied "Nidhi Palms" folder — SLN Nidhi Palms brochure
+    // (50 pp.), floor plans, master plan, renders, clubhouse render, interior
+    // photographs, RERA certificate.
     slug: "nidhi-palms",
     name: "SLN Nidhi Palms",
     city: "Bengaluru",
@@ -310,9 +790,42 @@ export const projects: Project[] = [
     category: "3 & 4 bedroom villas",
     status: "Enquire for availability",
     stage: "ongoing",
-    headline: "Modern living, naturally at home.",
+    headline: "81 villas, with 46% of the land left open.",
     description:
-      "At Budigere Cross in East Bengaluru, 81 villas are set within a five-acre community. Private gardens, smart-home provisions and Vaastu-compliant plans bring a thoughtful balance of comfort, greenery and contemporary design.",
+      "81 three- and four-bedroom villas off Budigere Cross Road in East Bengaluru, with a 12,500 sq. ft. clubhouse and 46% of the property kept as open space. BDA-approved A-khata plots, RERA registered.",
+    story: [
+      "Budigere Cross lies midway between North and East Bengaluru, where top schools, colleges and hospitals are close at hand and the tech parks of ITPL, Whitefield and Hebbal are within reach. SLN Nidhi Palms sits here on the main road, with the International Airport about 40 minutes away.",
+      "The community is 81 villas around a 12,500 sq. ft. clubhouse, a swimming pool, two parks and a multipurpose court. Nearly half the property, 46%, is kept as open space.",
+      "The four-bedroom villas rise over three floors and a terrace: a living room with a separate dining hall below, family living areas on both upper floors, a home theatre room, and provision for a lift serving every level. Each owner holds 100% of the plot their villa stands on.",
+    ],
+    approvals: "BDA approved “A” khata · RERA registered",
+    highlights: [
+      {
+        title: "46% open space",
+        text: "Two parks, sprawling lawns, a gazebo, a pets park and tree-shaded paved pathways.",
+      },
+      {
+        title: "A 12,500 sq. ft. clubhouse",
+        text: "Gym, yoga and meditation centre, steam room and sauna, snooker, table tennis, a games room, library, meeting room and party hall.",
+      },
+      {
+        title: "100% plot ownership",
+        text: "You own the plot your villa is built on, not just the villa, with all the legal rights that come with the land.",
+      },
+      {
+        title: "BDA-approved “A” khata",
+        text: "Approved by the BDA, with an “A” khata, and registered with Karnataka RERA.",
+      },
+      {
+        title: "Vaastu-compliant homes",
+        text: "Every villa is oriented as per Vaastu guidelines.",
+      },
+      {
+        title: "On the main road",
+        text: "New Baldwin International School is 4 minutes away, Whitefield Metro about 20, and the International Airport about 40.",
+      },
+    ],
+    villa: { features: CATALOGUE_VILLA_FEATURES, notes: CATALOGUE_DESIGN_NOTES },
     image: "/images/nidhi-palms.webp",
     elevation: {
       src: "/images/nidhi-palms.webp",
@@ -326,17 +839,228 @@ export const projects: Project[] = [
     imageHeight: 1644,
     facts: [
       { label: "Community", value: "81 villas" },
-      { label: "Land area", value: "5 acres" },
-      { label: "Homes", value: "3 & 4 bedrooms" },
-      { label: "Location", value: "Budigere Cross, Bengaluru" },
+      { label: "Homes", value: "3 & 4 BHK" },
+      { label: "Open space", value: "46%" },
+      { label: "Clubhouse", value: "12,500 sq. ft." },
     ],
-    amenities: [
-      { title: "Private gardens" },
-      { title: "Smart-home provisions" },
-      { title: "Vaastu-compliant layouts" },
-      { title: "Branded fittings and fixtures" },
+    amenities: [],
+    amenityGroups: [
+      {
+        title: "The clubhouse",
+        intro:
+          "12,500 sq. ft. of indoor amenities for business, leisure and health, maintained to a high standard.",
+        image: {
+          src: "/images/projects/nidhi-palms/clubhouse.webp",
+          width: 1515,
+          height: 1038,
+          alt: "Visualisation of the SLN Nidhi Palms clubhouse, a three-storey building with a double-height glazed entrance and a rooftop pergola",
+        },
+        items: [
+          {
+            title: "Gym",
+            description: "The equipment for daily fitness, on the premises.",
+          },
+          {
+            title: "Yoga & meditation centre",
+            description: "A quiet room for all-round health.",
+          },
+          {
+            title: "Steam room & sauna",
+            description: "To unwind after a workout or a swim.",
+          },
+          {
+            title: "Snooker room",
+            description: "A game of snooker at the end of the day.",
+          },
+          { title: "Table tennis" },
+          {
+            title: "Games room",
+            description: "Board games for children and adults alike.",
+          },
+          {
+            title: "Library",
+            description: "A favourite book, without interruption.",
+          },
+          {
+            title: "Meeting room",
+            description: "Meet associates right at home.",
+          },
+          {
+            title: "Party hall",
+            description: "A spacious hall for an evening with friends.",
+          },
+        ],
+      },
+      {
+        title: "Outdoors",
+        intro:
+          "Open spaces with something for every age, from a kids’ play area to a pets park.",
+        items: [
+          { title: "Swimming pool" },
+          {
+            title: "Two parks",
+            description:
+              "Each styled differently, for a morning jog or an evening stroll.",
+          },
+          {
+            title: "Kids’ play area",
+            description: "Room to play, within sight of the seating.",
+          },
+          {
+            title: "Multipurpose court",
+            description: "Basketball, badminton or volleyball.",
+          },
+          {
+            title: "Gazebo",
+            description: "Evening breeze, with friends and neighbours.",
+          },
+          {
+            title: "Sprawling lawns",
+            description: "Soft grass to sit back on.",
+          },
+          {
+            title: "Paved pathways",
+            description: "Shaded by the trees that flank them.",
+          },
+          { title: "Pets park", description: "Open space for a game of fetch." },
+          {
+            title: "Seating areas",
+            description: "Benches set among the green.",
+          },
+        ],
+      },
     ],
-    galleries: [],
+    specifications: CATALOGUE_SPECIFICATIONS,
+    configurations: [
+      {
+        id: "4bhk-north-30x50",
+        label: "4 BHK",
+        bedrooms: 4,
+        facing: "North facing",
+        plotSize: "30′ × 50′ (approx.)",
+        plots: "11 to 19",
+        plotArea: "1,500 sq. ft.",
+        builtUpArea: "3,623 sq. ft.",
+        floorPlan: palmsPlan("4bhk-north-30x50", 2364, 1151, "4 BHK north-facing villa on a 30′ × 50′ plot"),
+      },
+      {
+        id: "4bhk-east-30x50",
+        label: "4 BHK",
+        bedrooms: 4,
+        facing: "East facing",
+        plotSize: "30′ × 50′",
+        plots: "22 to 39, 74 to 81",
+        plotArea: "1,500 sq. ft.",
+        builtUpArea: "3,610 sq. ft.",
+        floorPlan: palmsPlan("4bhk-east-30x50", 2360, 1150, "4 BHK east-facing villa on a 30′ × 50′ plot"),
+      },
+      {
+        id: "4bhk-north-30x40",
+        label: "4 BHK",
+        bedrooms: 4,
+        facing: "North facing",
+        plotSize: "30′ × 40′",
+        plots: "42 to 59",
+        plotArea: "1,200 sq. ft.",
+        builtUpArea: "2,980 sq. ft.",
+        floorPlan: palmsPlan("4bhk-north-30x40", 2479, 1150, "4 BHK north-facing villa on a 30′ × 40′ plot"),
+      },
+      {
+        id: "4bhk-east-30x40",
+        label: "4 BHK",
+        bedrooms: 4,
+        facing: "East facing",
+        plotSize: "30′ × 40′",
+        plots: "61, 62 & 63",
+        plotArea: "1,200 sq. ft.",
+        builtUpArea: "2,947 sq. ft.",
+        floorPlan: palmsPlan("4bhk-east-30x40", 2492, 1149, "4 BHK east-facing villa on a 30′ × 40′ plot"),
+      },
+      {
+        id: "3bhk-east-20x30",
+        label: "3 BHK",
+        bedrooms: 3,
+        facing: "East facing",
+        plotSize: "20′ × 30′",
+        plots: "64 to 73",
+        plotArea: "600 sq. ft.",
+        builtUpArea: "1,974 sq. ft.",
+        floorPlan: palmsPlan("3bhk-east-20x30", 2397, 1150, "3 BHK east-facing villa on a 20′ × 30′ plot, with stilt parking"),
+      },
+    ],
+    galleries: [
+      {
+        id: "exterior",
+        label: "Exterior",
+        note: "Architectural visualisations",
+        items: [
+          {
+            src: "/images/projects/nidhi-palms/exterior-night-row.webp",
+            width: 2400,
+            height: 1350,
+            alt: "Visualisation of a row of SLN Nidhi Palms villas at night, textured stone panels lit by wall lights above the car porches",
+            caption: "The villa row at night",
+          },
+          {
+            src: "/images/projects/nidhi-palms/exterior-evening.webp",
+            width: 1448,
+            height: 1086,
+            alt: "Visualisation of a single Nidhi Palms villa in warm evening light, with a carved stone panel and a recessed timber-lined balcony",
+            caption: "A villa in evening light",
+          },
+          {
+            src: "/images/projects/nidhi-palms/exterior-dusk-row.webp",
+            width: 1672,
+            height: 941,
+            alt: "Visualisation of three Nidhi Palms villas at dusk, warmly lit from within",
+            caption: "Three villas at dusk",
+          },
+          {
+            src: "/images/projects/nidhi-palms/exterior-day-row.webp",
+            width: 2400,
+            height: 1350,
+            alt: "Daytime visualisation of the Nidhi Palms villa row, with stone-panelled facades and planted forecourts",
+            caption: "The same row by day",
+          },
+          {
+            src: "/images/projects/nidhi-palms/exterior-single-dusk.webp",
+            width: 2400,
+            height: 1350,
+            alt: "Visualisation of a single Nidhi Palms villa at dusk behind a planted boundary wall",
+            caption: "From across the street",
+          },
+        ],
+      },
+      {
+        id: "interior",
+        label: "Interior",
+        note: "Interior photographs. Furniture, lighting and décor are not part of the listed specification.",
+        items: [
+          palmsInterior("living", "Living room with a ring chandelier, deep green armchairs and full-height curtains", "Living room"),
+          palmsInterior("lounge", "Lounge with marble flooring, a black leather sofa and a balcony door", "Lounge"),
+          palmsInterior("dining", "Dining area with a marble-topped table beside the open kitchen", "Dining"),
+          palmsInterior("kitchen", "Modular kitchen with handleless cabinets and a marble-look backsplash", "Kitchen"),
+          palmsInterior("sitting", "Sitting area with two tan lounge chairs under a cove-lit ceiling", "Sitting area"),
+          palmsInterior("bedroom-1", "Bedroom with wooden flooring, a padded headboard wall and Roman blinds", "Bedroom"),
+          palmsInterior("bedroom-2", "Bedroom with a textured feature wall and bedside lamps", "Bedroom"),
+          palmsInterior("bedroom-3", "Bedroom with patterned wallpaper and a recessed ceiling", "Bedroom"),
+        ],
+      },
+      {
+        id: "amenities",
+        label: "Clubhouse",
+        note: "Architectural visualisation",
+        items: [
+          {
+            src: "/images/projects/nidhi-palms/clubhouse.webp",
+            width: 1515,
+            height: 1038,
+            alt: "Visualisation of the SLN Nidhi Palms clubhouse, a three-storey building with a double-height glazed entrance and a rooftop pergola",
+            caption: "The clubhouse",
+          },
+        ],
+      },
+    ],
     immersive: [
       {
         kind: "image",
@@ -357,15 +1081,64 @@ export const projects: Project[] = [
         space: "exterior",
         layers: [
           {
-            src: "/images/nidhi-palms.webp",
+            src: "/images/projects/nidhi-palms/exterior-night-row.webp",
             width: 2400,
-            height: 1644,
-            alt: "Street elevation of an SLN Nidhi Palms villa at dusk, its stone facade and planted balconies lit from within",
+            height: 1350,
+            alt: "Visualisation of a row of SLN Nidhi Palms villas at night, textured stone panels lit by wall lights above the car porches",
           },
         ],
       },
     ],
-    source: "https://slninfra.com/",
+    locality:
+      "A prized locality midway between North and East Bengaluru, and a promising destination for commercial, residential and infrastructure growth. Top-tier schools, colleges and healthcare are close by, and tech parks in ITPL, Whitefield and Hebbal are within reach.",
+    connectivity: [
+      { category: "transport", name: "KR Puram Railway Station", travelTime: "20 mins" },
+      { category: "transport", name: "Whitefield Metro Station", travelTime: "20 mins" },
+      { category: "transport", name: "ITPL", travelTime: "30 mins" },
+      { category: "transport", name: "International Airport", travelTime: "40 mins" },
+      { category: "schools", name: "New Baldwin International", travelTime: "4 mins" },
+      { category: "schools", name: "Brilliant National School", travelTime: "5 mins" },
+      { category: "schools", name: "Silver Oak School", travelTime: "10 mins" },
+      { category: "schools", name: "NPS ITPL", travelTime: "15 mins" },
+      { category: "hospitals", name: "Sri Narayan Super Speciality Hospital", travelTime: "15 mins" },
+      { category: "hospitals", name: "Manipal Hospital", travelTime: "20 mins" },
+      { category: "hospitals", name: "Sathya Sai Super Speciality Hospital", travelTime: "25 mins" },
+      { category: "hospitals", name: "Vydehi Hospital", travelTime: "30 mins" },
+      { category: "retail", name: "Orion Uptown Mall", travelTime: "10 mins" },
+      { category: "retail", name: "Decathlon", travelTime: "10 mins" },
+      { category: "retail", name: "ITPL Mall", travelTime: "25 mins" },
+      { category: "retail", name: "Nexus Shantiniketan", travelTime: "25 mins" },
+      { category: "retail", name: "Phoenix Marketcity", travelTime: "30 mins" },
+      { category: "business", name: "Beary & Global", travelTime: "10 mins" },
+      { category: "business", name: "KIADB Aerospace Park SEZ", travelTime: "25 mins" },
+      { category: "business", name: "RMZ Infinity", travelTime: "25 mins" },
+    ],
+    address:
+      "Shivagiri Nagar, Budigere Cross Road, Bengaluru, Karnataka 560049",
+    rera: {
+      number: "PRM/KA/RERA/1251/446/PR/281223/006513",
+      authorityUrl: "https://rera.karnataka.gov.in/",
+      certificate: {
+        label: "RERA registration certificate (PDF)",
+        href: "/documents/nidhi-palms-rera-certificate.pdf",
+        kind: "pdf",
+      },
+    },
+    masterPlan: {
+      src: "/images/projects/nidhi-palms/master-plan.webp",
+      width: 2078,
+      height: 1359,
+      alt: "SLN Nidhi Palms master plan: numbered villa plots along 9.14 m wide roads, with parks, kids’ play area, multipurpose court, swimming pool, public utilities and the clubhouse",
+      caption:
+        "Plots of 1,500 and 1,200 sq. ft., plus odd sites, with the amenities set together along one side.",
+    },
+    masterPlanNotes: [
+      "81 villas on a property on the main road",
+      "46% open space",
+      "Two parks, kids’ play area and multipurpose court",
+      "Swimming pool and clubhouse",
+    ],
+    source: "Client-supplied Nidhi Palms catalogue; https://slninfra.com/",
   },
   {
     slug: "sundaram-palms",

@@ -8,7 +8,9 @@ test("enquiry popup opens after 6s, once per visit, and submits without an email
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/projects/vogue");
-  await page.waitForTimeout(4500);
+  // The popup's clock starts at navigation, not when goto() resolves, so
+  // measure on the page's own clock or a slow load opens it "early".
+  await page.waitForFunction(() => performance.now() > 4500);
   await expect(popup(page)).not.toBeVisible();
   await expect(popup(page)).toBeVisible({ timeout: 4000 });
   await expect(popup(page).locator("#project")).toHaveValue("vogue");
