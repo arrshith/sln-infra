@@ -281,7 +281,6 @@ em {
 .hero,
 .index-section,
 .dark-section,
-.clay-section,
 .cta,
 .site-footer,
 .values-section,
@@ -417,11 +416,14 @@ em {
 
 /* The fill rises from the bottom edge rather than fading — the same gesture as
    every other reveal on the site. */
+/* z-index -1 inside the button's own stacking context (isolation: isolate):
+   above its background, below *all* its content, including a bare text label
+   that isn't wrapped in a span (the enquiry form's submit button). */
 .button::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   transform: scaleY(0);
   transform-origin: bottom;
   transition: transform 0.5s var(--ease);
@@ -711,12 +713,16 @@ em {
   align-items: center;
   gap: 12px;
   padding: 13px 20px;
-  border: 1px solid currentColor;
+  border: 1px solid var(--ink);
   border-radius: 999px;
+  /* Black pill; on hover a paper fill wipes in from the left and the text flips to ink. */
+  background: linear-gradient(var(--paper), var(--paper)) left / 0% 100% no-repeat, var(--ink);
+  color: var(--paper);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+  transition: background-size 0.5s var(--ease), color 0.4s var(--ease),
+    transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
 }
 
 .nav-cta .arrow {
@@ -727,20 +733,15 @@ em {
 
 .nav-cta:hover,
 .nav-cta:focus-visible {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: #fffaf1;
+  background-size: 100% 100%;
+  color: var(--ink);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--ink) 60%, transparent);
 }
 
-.site-header[data-condensed="true"] .nav-cta:hover,
-.site-header[data-condensed="true"] .nav-cta:focus-visible {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-
-.nav-cta:hover .arrow {
-  transform: translate(3px, -3px);
+.nav-cta:hover .arrow,
+.nav-cta:focus-visible .arrow {
+  transform: translate(3px, -3px) rotate(45deg);
 }
 
 .menu-trigger {
@@ -905,6 +906,12 @@ em {
   position: absolute;
   inset: -3%;
   will-change: transform;
+}
+
+/* next/image `fill` positions against its parent, which is this <picture>. */
+.hero-media picture {
+  position: absolute;
+  inset: 0;
 }
 
 .hero-media img {
@@ -1521,19 +1528,21 @@ em {
 }
 
 /* ==========================================================================
-   05 — PRINCIPLES (clay)
+   05 — PRINCIPLES (warm paper)
 
-   The only painted section on the site. Clay is taken from the stone cladding
-   in the Sundaram Palms visualisation that sits beside it.
+   The light break between After Dark and the closing CTA, both dark. Painted
+   in the second paper tone, with clay — taken from the stone cladding in the
+   Sundaram Palms visualisation beside it — kept as the accent, the same way
+   the manifesto uses it. A full clay ground clashed with the amber header.
    ========================================================================== */
 
-/* The one painted section announces itself: the colour field expands from a
-   band to fill the viewport as you arrive, so the change of world is something
-   that happens rather than something you land in. */
+/* The field expands from a band to fill the viewport as you arrive, so the
+   change of ground is something that happens rather than something you land in. */
 .clay-section {
   position: relative;
   padding-block: var(--block);
-  color: #fdf7ef;
+  background: var(--ink-deep);
+  color: var(--ink);
   isolation: isolate;
 }
 
@@ -1541,7 +1550,7 @@ em {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--clay);
+  background: var(--paper-warm);
 }
 
 .clay-grid {
@@ -1556,8 +1565,7 @@ em {
 }
 
 .clay-section {
-  --muted-fg: color-mix(in srgb, #fff 88%, transparent);
-  --accent-fg: #ffdcae;
+  --accent-fg: var(--clay);
 }
 
 .clay-copy .sheet-index {
@@ -1570,7 +1578,7 @@ em {
 }
 
 .clay-title em {
-  color: #ffdcae;
+  color: var(--clay);
 }
 
 .clay-lede {
@@ -1578,7 +1586,7 @@ em {
   margin-top: 26px;
   font-size: var(--t-lead);
   line-height: 1.45;
-  color: color-mix(in srgb, #fff 86%, transparent);
+  color: var(--stone);
 }
 
 .clay-list {
@@ -1586,7 +1594,7 @@ em {
 }
 
 .clay-list li {
-  border-top: 1px solid color-mix(in srgb, #fff 28%, transparent);
+  border-top: 1px solid var(--line-strong);
 }
 
 .clay-list li > div {
@@ -1601,7 +1609,7 @@ em {
   font-family: var(--font-serif), serif;
   font-size: 1.45rem;
   line-height: 1;
-  color: #ffdcae;
+  color: var(--clay);
 }
 
 .clay-list h3 {
@@ -1611,11 +1619,11 @@ em {
 .clay-list p {
   max-width: 44ch;
   font-size: 0.9rem;
-  color: color-mix(in srgb, #fff 88%, transparent);
+  color: var(--stone);
 }
 
 .clay-copy .text-link {
-  color: #fff;
+  color: var(--ink);
 }
 
 /* An arch, not a blob — the smallest piece of architecture there is. */
@@ -1629,7 +1637,7 @@ em {
 }
 
 .clay-plate .frame-caption {
-  color: color-mix(in srgb, #fff 74%, transparent);
+  color: var(--stone);
 }
 
 /* ==========================================================================
@@ -1758,7 +1766,7 @@ em {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
   gap: clamp(26px, 4vw, 64px);
   padding-block: clamp(40px, 5vw, 70px);
 }
@@ -2019,26 +2027,23 @@ em {
   transform: scale(1.045);
 }
 
-.image-tag,
-.image-status {
+.image-tag {
   position: absolute;
   top: 16px;
+  left: 16px;
   padding: 7px 12px;
   font-size: 0.6rem;
   letter-spacing: 0.16em;
   backdrop-filter: blur(6px);
-}
-
-.image-tag {
-  left: 16px;
   background: color-mix(in srgb, var(--ink-deep) 62%, transparent);
   color: #fff;
 }
 
+/* amber-deep, not amber: white 0.6rem type on --amber is under 4.5:1. */
 .image-status {
+  left: auto;
   right: 16px;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  color: var(--ink);
+  background: var(--amber-deep);
 }
 
 .project-caption {
@@ -3608,14 +3613,17 @@ em {
 /* ==========================================================================
    ENQUIRY POPUP
 
-   The contact page's form panel, offered once, beside a lit elevation. On a
-   phone it becomes a sheet that rises from the thumb's edge of the screen.
+   The contact page's form, offered once per visit as a card over the page.
    ========================================================================== */
 
+/* One card on every screen: every field the contact form asks, minus the
+   intro and help copy (the heading already says what this is). ~80% of a phone
+   screen, a column's width on desktop, with the page visible on all four
+   sides; on a short screen the card scrolls inside itself. */
 .enquiry-popup {
-  width: min(100% - 48px, 940px);
+  width: min(80vw, 460px);
   max-width: none;
-  max-height: calc(100svh - 48px);
+  max-height: 80svh;
   margin: auto;
   padding: 0;
   border: 0;
@@ -3646,70 +3654,18 @@ em {
   }
 }
 
-@keyframes popup-sheet {
-  from {
-    transform: translateY(100%);
-  }
-}
-
 @keyframes popup-fade {
   from {
     opacity: 0;
   }
 }
 
-.popup-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-}
-
-.popup-image {
-  position: relative;
-  margin: 0;
-  overflow: hidden;
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.popup-image img {
-  object-fit: cover;
-}
-
-.popup-image::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(11, 12, 7, 0.8), rgba(11, 12, 7, 0) 58%);
-}
-
-.popup-image figcaption {
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 1;
-  padding: clamp(24px, 3vw, 36px);
-}
-
-.popup-image .label {
-  color: color-mix(in srgb, #fff 74%, transparent);
-}
-
-.popup-image p {
-  margin-top: 12px;
-  font-family: var(--font-serif), serif;
-  font-size: clamp(1.9rem, 2.8vw, 2.6rem);
-  line-height: 0.98;
-  letter-spacing: -0.025em;
-}
-
-.popup-image em {
-  color: var(--amber-lt);
-}
-
 .popup-body {
-  max-height: calc(100svh - 48px);
+  max-height: 80svh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: clamp(24px, 3.2vw, 40px);
+  padding: clamp(14px, 2.4vw, 32px) clamp(20px, 2.6vw, 36px)
+    clamp(20px, 2.6vw, 36px);
 }
 
 .popup-top {
@@ -3717,8 +3673,8 @@ em {
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  margin-bottom: clamp(20px, 2.6vw, 30px);
-  padding-bottom: 16px;
+  margin-bottom: clamp(12px, 1.6vw, 20px);
+  padding-bottom: clamp(10px, 1.2vw, 14px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -3736,35 +3692,37 @@ em {
   background: none;
 }
 
-@media (max-width: 1023px) {
-  .enquiry-popup .form-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.enquiry-popup .enquiry-form > h2 {
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
 }
 
-@media (max-width: 767px) {
-  .enquiry-popup {
-    width: 100%;
-    max-height: 92svh;
-    margin: auto 0 0;
-  }
+.enquiry-popup .form-intro,
+.enquiry-popup .form-help {
+  display: none;
+}
 
-  .enquiry-popup[open] {
-    animation-name: popup-sheet;
-  }
+.enquiry-popup .form-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(10px, 1.2vw, 16px);
+  margin-top: clamp(12px, 1.6vw, 22px);
+}
 
-  .popup-panel {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.enquiry-popup .form-field {
+  gap: 4px;
+}
 
-  .popup-image {
-    display: none;
-  }
+.enquiry-popup .form-field input {
+  padding-block: clamp(8px, 0.9vw, 12px);
+}
 
-  .popup-body {
-    max-height: 92svh;
-    padding: 18px var(--gutter) calc(28px + env(safe-area-inset-bottom));
-  }
+.enquiry-popup .form-consent {
+  margin-block: clamp(14px, 1.6vw, 22px);
+  font-size: 0.8rem;
+}
+
+.enquiry-popup .button {
+  justify-content: space-between;
+  width: 100%;
 }
 
 /* ==========================================================================
@@ -4125,6 +4083,12 @@ em {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Three columns in a two-column grid: the address takes the full row so
+     Explore and Connect sit side by side instead of leaving a hole. */
+  .footer-col-wide {
+    grid-column: 1 / -1;
+  }
+
   .project-facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -4198,13 +4162,37 @@ em {
 
 @media (max-width: 767px) {
   :root {
-    --t-hero: clamp(3rem, 13.5vw, 4.6rem);
+    --t-hero: clamp(2.6rem, 12vw, 4.2rem);
     --t-display: clamp(2.3rem, 9.6vw, 3.4rem);
     --t-section: clamp(2rem, 8.6vw, 3rem);
   }
 
+  /* A full-screen frame blew the portrait render up past its own proportions
+     and hid the house behind the copy. Shorter, it shows the whole elevation and
+     lets the next sheet peek in, which is the scroll cue. */
   .hero {
-    min-height: 100svh;
+    min-height: min(82svh, 720px);
+    padding-block: 104px 22px;
+  }
+
+  .hero-copy {
+    padding-bottom: 28px;
+  }
+
+  .hero-eyebrow {
+    margin-bottom: 16px;
+  }
+
+  .hero-sub {
+    margin-top: 16px;
+  }
+
+  .hero-actions {
+    margin-top: 22px;
+  }
+
+  .brand img {
+    width: 46px;
   }
 
   .hero-headline {
@@ -4222,8 +4210,7 @@ em {
   }
 
   .hero-scroll {
-    order: 2;
-    justify-content: center;
+    display: none;
   }
 
   .manifesto-sheet,

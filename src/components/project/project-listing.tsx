@@ -12,8 +12,9 @@ import { projects, type Project, type ProjectStage } from "@/lib/content";
  * browsing, not navigating to a different subject.
  *
  * Stage counts are shown next to each tab so the state of the portfolio is
- * legible before you click. A stage SLN has not yet assigned reads "—" rather
- * than "0", which would imply they have nothing under way.
+ * legible before you click. An empty stage reads "—" rather than "0" while
+ * some projects are still unassigned, since "0" would imply they have nothing
+ * under way.
  */
 const CITIES = ["All cities", "Bengaluru", "Hyderabad"] as const;
 
@@ -32,7 +33,13 @@ export function ProjectListing({
 
   const stagedCount = (value: ProjectStage) =>
     projects.filter((project) => project.stage === value).length;
-  const anyStaged = projects.some((project) => project.stage);
+  // While some projects have no stage yet, an empty stage is unknown, not
+  // zero: "00" under Ongoing would say SLN has nothing under way.
+  const anyUnstaged = projects.some((project) => !project.stage);
+  const countLabel = (value: ProjectStage) => {
+    const n = stagedCount(value);
+    return n === 0 && anyUnstaged ? "—" : String(n).padStart(2, "0");
+  };
 
   return (
     <>
@@ -48,9 +55,7 @@ export function ProjectListing({
             aria-current={stage === value ? "page" : undefined}
           >
             {STAGE_LABEL[value]}
-            <span>
-              {anyStaged ? String(stagedCount(value)).padStart(2, "0") : "—"}
-            </span>
+            <span>{countLabel(value)}</span>
           </Link>
         ))}
       </nav>
@@ -126,7 +131,12 @@ function EmptyStage({
   stage?: ProjectStage;
   city: string;
 }) {
-  const unassigned = stage && !projects.some((project) => project.stage);
+  // Nothing at this stage at all, and some projects still have no stage: the
+  // answer isn't known yet. (A city filter emptying a stage is a real "none".)
+  const unassigned =
+    stage &&
+    !projects.some((project) => project.stage === stage) &&
+    projects.some((project) => !project.stage);
 
   return (
     <div className="stage-empty">

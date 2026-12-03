@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { company, projects, type Project } from "@/lib/content";
+import { company, type Project } from "@/lib/content";
 import { Magnetic, Parallax } from "@/components/motion/primitives";
 import { RevealText } from "@/components/motion/text";
 import { FooterMotion } from "@/components/footer-motion";
@@ -76,7 +76,6 @@ export function ProjectCard({
   number?: string;
   className?: string;
 }) {
-  const soldOut = project.status === "Sold out";
   return (
     <article className={`project-card ${className}`.trim()}>
       <Link
@@ -98,7 +97,9 @@ export function ProjectCard({
             loading="lazy"
           />
           <span className="image-tag label">{project.city}</span>
-          {soldOut && <span className="image-status label">Sold out</span>}
+          {project.stage === "upcoming" && (
+            <span className="image-tag image-status label">Upcoming</span>
+          )}
         </div>
       </Link>
       <div className="project-caption">
@@ -203,17 +204,6 @@ export function Footer() {
               <Link href="/careers">Careers</Link>
               <Link href="/channel-partners">Channel partners</Link>
               <Link href="/contact">Get in touch</Link>
-            </div>
-            <div className="footer-col">
-              <p className="label muted">Communities</p>
-              {/* All of them. The same page counts six communities in three
-                  other places; listing four here read as a truncated list
-                  rather than an edited one. */}
-              {projects.map((project) => (
-                <Link key={project.slug} href={`/projects/${project.slug}`}>
-                  {project.name}
-                </Link>
-              ))}
             </div>
             <div className="footer-col">
               <p className="label muted">Connect</p>

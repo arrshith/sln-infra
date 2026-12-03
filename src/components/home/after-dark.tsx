@@ -123,7 +123,7 @@ export function AfterDark() {
           href="/projects/sln-villas"
           className="text-link text-link-light"
         >
-          (Code Name) SLN, off Whitefield <Arrow diagonal />
+          Upcoming project, off Whitefield <Arrow diagonal />
         </Link>
       </div>
     </section>

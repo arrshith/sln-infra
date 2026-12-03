@@ -48,6 +48,11 @@ export function fingerprint(
   rule: DuplicateRule = configuredRule(),
 ): string {
   const project = lead.project ?? "-";
+  // Popup leads may have no email; matching on an empty one would make every
+  // such lead a duplicate of the first, so those match on phone instead.
+  if (!lead.emailKey && rule === "email") rule = "phone";
+  if (!lead.emailKey && rule === "email_and_project")
+    rule = "phone_and_project";
   switch (rule) {
     case "phone":
       return `phone:${lead.phoneKey}`;

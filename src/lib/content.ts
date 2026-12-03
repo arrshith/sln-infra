@@ -47,7 +47,7 @@ export type Project = {
   category: string;
   /** The availability line shown to visitors, in SLN's own words. */
   status: string;
-  /** The lifecycle stage the listing routes group by. Awaiting SLN. */
+  /** The lifecycle stage the listing routes group by, as confirmed by SLN. */
   stage?: ProjectStage;
   /** Surfaced ahead of the others on the homepage. Awaiting SLN. */
   featured?: boolean;
@@ -206,6 +206,7 @@ export const projects: Project[] = [
     location: "Varthur",
     category: "3 & 4 bedroom villas",
     status: "Enquire for availability",
+    stage: "ongoing",
     headline: "A quieter rhythm. A richer everyday.",
     description:
       "A community of 88 villas across 4.7 acres in Varthur. Contemporary architecture, landscaped gardens and spaces for recreation come together in homes designed around everyday life.",
@@ -308,6 +309,7 @@ export const projects: Project[] = [
     location: "Budigere Cross",
     category: "3 & 4 bedroom villas",
     status: "Enquire for availability",
+    stage: "ongoing",
     headline: "Modern living, naturally at home.",
     description:
       "At Budigere Cross in East Bengaluru, 81 villas are set within a five-acre community. Private gardens, smart-home provisions and Vaastu-compliant plans bring a thoughtful balance of comfort, greenery and contemporary design.",
@@ -372,6 +374,7 @@ export const projects: Project[] = [
     location: "Bongloor",
     category: "4 bedroom villas",
     status: "Enquire for availability",
+    stage: "completed",
     headline: "A little more space. A little closer together.",
     description:
       "A two-acre villa community for just 40 families in Bongloor, Hyderabad. Generous four-bedroom layouts, premium finishes and a green setting create space for both privacy and a sense of belonging.",
@@ -435,7 +438,8 @@ export const projects: Project[] = [
     city: "Bengaluru",
     location: "Whitefield",
     category: "4 bedroom triplex villas",
-    status: "Sold out",
+    status: "Enquire for availability",
+    stage: "completed",
     headline: "Three levels of considered living.",
     description:
       "A community of 52 triplex villas in the Whitefield area. Expansive interiors and thoughtfully planned shared spaces bring together the convenience of the city and the comforts of villa living.",
@@ -454,7 +458,7 @@ export const projects: Project[] = [
       { label: "Community", value: "52 villas" },
       { label: "Homes", value: "4 bedroom triplex" },
       { label: "Location", value: "Whitefield, Bengaluru" },
-      { label: "Availability", value: "Sold out" },
+      { label: "Availability", value: "Enquire for availability" },
     ],
     amenities: [
       { title: "Clubhouse" },
@@ -489,6 +493,7 @@ export const projects: Project[] = [
     location: "Varthur",
     category: "4 bedroom villas",
     status: "Enquire for availability",
+    stage: "completed",
     headline: "Everyday life, with a resort sensibility.",
     description:
       "Set across 3.7 acres in Varthur, SLN Vogue brings together 58 villas with spacious layouts and refined finishes. An 8,000 sq. ft. clubhouse anchors the community, with spaces for fitness, leisure and gathering.",
@@ -548,22 +553,24 @@ export const projects: Project[] = [
   },
   {
     slug: "sln-villas",
-    name: "(Code Name) SLN",
+    name: "Upcoming project",
     city: "Bengaluru",
     location: "Naganayakanakote, off Whitefield",
     category: "4 & 5 bedroom villas",
     status: "Enquire for details",
+    stage: "upcoming",
     headline: "A new chapter, off Whitefield.",
     description:
       "A villa development in Naganayakanakote, off Whitefield, planned for modern living with connections to Bengaluru’s IT hubs and key city destinations. Speak with our team for the latest project information.",
     image: "/images/sln-villas.webp",
     imageAlt:
-      "Developer-supplied aerial concept visualisation for the Code Name SLN villa development at night",
+      "Developer-supplied aerial concept visualisation for an upcoming SLN villa development at night",
     imageWidth: 1535,
     imageHeight: 1024,
     facts: [
       { label: "Homes", value: "4 & 5 bedrooms" },
       { label: "Location", value: "Naganayakanakote, Bengaluru" },
+      { label: "Stage", value: "Upcoming" },
     ],
     amenities: [],
     galleries: [],
@@ -577,7 +584,7 @@ export const projects: Project[] = [
             src: "/images/sln-villas.webp",
             width: 1535,
             height: 1024,
-            alt: "Developer-supplied aerial concept visualisation for the Code Name SLN villa development at night",
+            alt: "Developer-supplied aerial concept visualisation for an upcoming SLN villa development at night",
           },
         ],
       },

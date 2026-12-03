@@ -29,7 +29,7 @@ export function EnquiryForm({
   deliveryEnabled: boolean;
   source?: LeadFormId;
   variant?: "customer" | "channel_partner";
-  /** Drops the optional message field, for the popup. */
+  /** For the popup: drops the message field and makes email optional. */
   compact?: boolean;
 }) {
   const partner = variant === "channel_partner";
@@ -50,6 +50,7 @@ export function EnquiryForm({
     const result = validateEnquiry({
       ...Object.fromEntries(fields.entries()),
       consent: fields.get("consent") === "on",
+      source,
     });
     if ("error" in result) {
       setError(result.error);
@@ -65,7 +66,7 @@ export function EnquiryForm({
         projects.find((p) => p.slug === data.project)?.name ||
         "Help me find a home";
       const subject = `${visit ? "Site visit" : "Enquiry"} — ${project}`;
-      const body = `Hello SLN Infra,\n\n${visit ? "I would like to arrange a site visit." : "I would like to know more about your homes."}\n\nName: ${data.name}\nPhone: ${data.phone}\nEmail: ${data.email}\nProject: ${project}\n\n${data.message}\n\nI agree to being contacted about this enquiry.`;
+      const body = `Hello SLN Infra,\n\n${visit ? "I would like to arrange a site visit." : "I would like to know more about your homes."}\n\nName: ${data.name}\nPhone: ${data.phone}\nEmail: ${data.email || "—"}\nProject: ${project}\n\n${data.message}\n\nI agree to being contacted about this enquiry.`;
       setDraft(
         `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
       );
@@ -170,25 +171,28 @@ export function EnquiryForm({
             />
           </div>
           <div className="form-field form-field-full">
-            <label htmlFor="email">Email address *</label>
+            <label htmlFor="email">
+              Email address {compact ? <span>(optional)</span> : "*"}
+            </label>
             <input
               id="email"
               name="email"
               type="email"
               autoComplete="email"
               placeholder="you@example.com"
-              required
+              required={!compact}
               maxLength={254}
             />
           </div>
           <div className="form-field form-field-full">
-            <label htmlFor="project">A community on your mind?</label>
+            <label htmlFor="project">
+              A community on your mind? {compact && <span>(optional)</span>}
+            </label>
             <select id="project" name="project" defaultValue={initialProject}>
               <option value="">Help me find the right home</option>
               {projects.map((p) => (
                 <option key={p.slug} value={p.slug}>
                   {p.name} — {p.city}
-                  {p.status === "Sold out" ? " (sold out)" : ""}
                 </option>
               ))}
             </select>

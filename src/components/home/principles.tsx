@@ -9,8 +9,9 @@ import { ImageReveal, Parallax, Reveal } from "@/components/motion/primitives";
 import { MQ, registerGsap } from "@/lib/motion";
 
 /**
- * The one section painted in colour. Clay is taken straight from the stone
- * cladding in the Sundaram Palms visualisation that sits beside it, and the
+ * The light break between two dark sections, on warm paper. Clay — taken
+ * straight from the stone cladding in the Sundaram Palms visualisation that
+ * sits beside it — is the accent rather than the ground, and the
  * plate is cut as an arch — a doorway, the smallest piece of architecture there
  * is. Three ideas, three rules, nothing else competing for attention.
  *

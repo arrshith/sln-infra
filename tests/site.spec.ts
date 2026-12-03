@@ -191,6 +191,14 @@ test("server rejects invalid enquiries and reports actual delivery outcomes", as
     website: "",
   };
   expect(validateEnquiry({ ...input, consent: false })).toHaveProperty("error");
+  // Email is optional only in the popup, and must still be valid if given.
+  expect(validateEnquiry({ ...input, email: "" })).toHaveProperty("error");
+  expect(
+    validateEnquiry({ ...input, email: "", source: "popup" }),
+  ).toHaveProperty("data");
+  expect(
+    validateEnquiry({ ...input, email: "nope", source: "popup" }),
+  ).toHaveProperty("error");
   expect(
     validateEnquiry({ ...input, project: "invented-project" }),
   ).toHaveProperty("error");

@@ -53,7 +53,6 @@ export default async function ProjectPage({
   if (!project) notFound();
 
   const related = relatedProjects(project);
-  const soldOut = project.status === "Sold out";
 
   const galleries = project.galleries.filter((g) => g.items.length > 0);
   const plans = (project.configurations ?? []).filter((c) => c.floorPlan);
@@ -143,15 +142,9 @@ export default async function ProjectPage({
             <Magnetic>
               <Link
                 className="button button-amber"
-                href={
-                  soldOut
-                    ? "/projects"
-                    : `/contact?project=${project.slug}&intent=visit`
-                }
+                href={`/contact?project=${project.slug}&intent=visit`}
               >
-                <span>
-                  {soldOut ? "Discover other homes" : "Arrange a private visit"}
-                </span>
+                <span>Arrange a private visit</span>
                 <Arrow diagonal />
               </Link>
             </Magnetic>

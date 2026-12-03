@@ -3,19 +3,19 @@ import { test, expect } from "@playwright/test";
 const popup = (page: import("@playwright/test").Page) =>
   page.getByRole("dialog", { name: "Enquire with SLN Infra" });
 
-test("enquiry popup opens after 8s, once, and submits a compact enquiry", async ({
+test("enquiry popup opens after 6s, once per visit, and submits without an email", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/projects/vogue");
-  await page.waitForTimeout(6500);
+  await page.waitForTimeout(4500);
   await expect(popup(page)).not.toBeVisible();
   await expect(popup(page)).toBeVisible({ timeout: 4000 });
   await expect(popup(page).locator("#project")).toHaveValue("vogue");
 
+  // Email and community are optional in the popup.
   await popup(page).locator("#name").fill("Test Visitor");
   await popup(page).locator("#phone").fill("+91 99999 99999");
-  await popup(page).locator("#email").fill("visitor@example.com");
   await popup(page).getByRole("checkbox").check();
   await popup(page)
     .getByRole("button", { name: "Prepare your enquiry" })

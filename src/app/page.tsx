@@ -14,7 +14,7 @@ export const metadata = pageMetadata(
 
 /**
  * The homepage is written as a sequence of visual worlds rather than a stack of
- * components: dusk, paper, ink, night, clay, dusk again. No two
+ * components: dusk, paper, ink, night, warm paper, dusk again. No two
  * consecutive sections share a background, a layout or a way of moving, which is
  * what keeps a long scroll feeling composed instead of repetitive.
  */

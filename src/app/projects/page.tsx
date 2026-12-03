@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata(
   "Our villa communities",
-  "Explore SLN Infra’s villa communities in Bengaluru and Hyderabad. Discover Nidhi Aura, Nidhi Palms, Sundaram Palms, Palazzo, Vogue and Code Name SLN.",
+  "Explore SLN Infra’s villa communities in Bengaluru and Hyderabad. Discover Nidhi Aura, Nidhi Palms, Sundaram Palms, Palazzo, Vogue and an upcoming community off Whitefield.",
   "/projects",
 );
 
