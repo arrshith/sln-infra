@@ -8,7 +8,8 @@
     "start": "next start --hostname 0.0.0.0",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "playwright test"
+    "test": "playwright test",
+    "admin:create-user": "node scripts/create-admin.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

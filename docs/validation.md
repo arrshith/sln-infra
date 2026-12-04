@@ -1,5 +1,368 @@
 # Validation
 
+## Fixed: header links answered a hover with motion only — 18 September 2026
+
+**Reported as a question**: hovering "Our projects", "Our story", "Journal" or
+"Contact" produced movement but no visual change. It was both — an intentional
+effect that did not finish the job.
+
+**What it was.** `.nav-link` holds the label twice, and hover translates the pair
+up by 100% so the second, identical copy replaces the first. The effect is
+deliberate and is the house style. But the end state is pixel-identical to the
+start state, so a visitor who lands on a link and holds still sees a header in
+the state it was already in — no affordance, and nothing marking which of four
+links the pointer is on.
+
+Worse for anyone on `prefers-reduced-motion: reduce`. The reduced-motion block
+collapses every transition to 0.001ms, so for those visitors the roll does not
+read at all and the hover was **completely silent**. Every other interactive
+element on the site already had a persistent hover state: `.text-link` draws a
+hairline, `.nav-cta` fills amber, `.button` fills from the bottom. The four
+header links were the only exception.
+
+**Fix.** The roll stays; a hairline is drawn under the hovered link, using the
+same rule `.text-link` uses, in `currentColor` so it works over the dark heroes
+and the pale condensed header alike. It persists for as long as the pointer
+does, and because it is a state rather than a movement it survives reduced
+motion. The current page stays marked by colour alone, so "where I am" and
+"what I am about to click" never look the same.
+
+**Verified.** Captured at 1440 over the dark hero: no rules at rest, a rule
+under the hovered link. Computed identically with `reducedMotion` set to both
+`no-preference` and `reduce`. A test asserts the rule is undrawn at rest and
+drawn on hover, and it runs in the suite's default reduced-motion mode on
+purpose — the mode in which the old hover said nothing. **Confirmed to fail with
+the rule removed and the roll left in place.**
+
+## Fixed: button labels vanished on hover — 18 September 2026
+
+**Symptom.** Hovering the enquiry form's submit button left the amber fill and
+the arrow but no words.
+
+**Root cause.** The hover fill is `.button::before`, absolutely positioned. A
+positioned box paints above non-positioned in-flow content, so only children
+lifted to `z-index: 1` survived it — and `.button > span` and `.button .arrow`
+were the only rules doing that. A label written straight into the button as a
+bare text node cannot be lifted at all: an anonymous inline box has no
+`z-index`. Two buttons had unwrapped labels, the enquiry form's submit and the
+error page's "Try again"; every other button on the site wraps its label in a
+`<span>`, which is why only those two broke.
+
+**Fix.** Both halves. The two labels are wrapped, matching the idiom used
+everywhere else. And `.button::before` moved from `z-index: 0` to `-1`, so the
+fill paints behind the button's content rather than in front of it —
+`isolation: isolate` on `.button` keeps that inside the button. The bug is now
+impossible whatever the markup, rather than avoided by everyone remembering the
+span.
+
+**Verified.** Screenshots of the submit button at rest and hovered on the
+production build: the label is painted in both. A test asserts that no `.button`
+carries a bare text-node label and that every hover fill has a negative
+z-index, across three pages, and refuses to pass on a page with no buttons on
+it. **Confirmed to fail with both halves of the bug reintroduced.**
+
+## Fixed: every client-side navigation off the homepage — 18 September 2026
+
+**Symptom.** From the homepage, routing to any other page threw
+`NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be
+removed is not a child of this node`, with `section` on the stack. A direct load
+or reload of the target page was fine.
+
+**Root cause.** ScrollTrigger's `pin` does not merely position an element: it
+wraps it in a `div.pin-spacer` and moves it inside. Measured on the homepage
+before the fix, `<main>`'s children were:
+
+    DIV.pin-spacer      <- section.hero, re-parented
+    SECTION.manifesto
+    DIV.pin-spacer      <- section.street, re-parented
+    SECTION.index-section
+    ...
+
+React had mounted `section.hero` and `section.street` as direct children of
+`<main>`, so they are among the topmost host nodes it removes when the homepage
+unmounts. By then their parent was a pin-spacer, and `main.removeChild(section)`
+threw. Effect cleanup does not rescue it: React removes the topmost host nodes
+of a deleted subtree in the same commit, so the unwrap can arrive too late.
+
+This is why it was invisible for so long. The pins are built inside
+`gsap.matchMedia()` under `(min-width: 1024px)` and
+`(prefers-reduced-motion: no-preference)`; the whole Playwright suite runs with
+reduced motion, and narrow viewports never pin at all.
+
+**Fix.** `src/components/motion/pin-host.tsx` — a plain `div.pin-host` between
+`<main>` and anything pinned, applied in `Hero` and `Streetscape`. React only
+ever removes that div, which ScrollTrigger never touches, and the pin-spacer
+lives inside it. Layout-neutral: a block box in a block container, with both
+sections keeping their own heights. Measured after: two pin-spacers still
+created, none a child of `<main>`.
+
+**Verified.** Five client-side navigations in a real browser from a scrolled
+homepage with both pins engaged, no errors. Two tests added, both running at
+1440px with `reducedMotion: "no-preference"` because the bug does not exist
+under any other conditions: one asserts no `.pin-spacer` is a direct child of
+`<main>` (and that pins exist at all, so it cannot pass by doing nothing), one
+navigates to four pages and asserts no page errors. **Both were confirmed to
+fail with the fix temporarily removed**, the second reporting the reported error
+verbatim.
+
+## Testimonials: why the section is invisible, and saying so — 18 September 2026
+
+**The confusion.** "Where exactly are the google reviews? I don't see them."
+Measured: `voices` appears **zero times** in the built homepage. The section is
+not hidden or broken — it has no reviews, so it removes itself, which is correct
+for a visitor and indistinguishable from "never built" for whoever is working on
+the site.
+
+**Fix.** `NothingToShowYet` renders a plain notice in development saying the
+section is built, has nothing to show, and naming the two ways to give it
+something. `process.env.NODE_ENV` is resolved when the server component renders,
+so it cannot reach production — confirmed: `voices-empty` appears zero times in
+the production build, and the notice is present on the dev server.
+
+**On the testimonials already on slninfra.com.** Checked while looking for a
+source of real reviews. There are ten, and they should not be copied here:
+**five of them misspell the company's own name as "SNL Infra"**, and none carries
+a date, a photo, a star rating or a link to any external review site. Uniformly
+positive, generically named, and misspelling the brand they are praising — that
+is filler written by whoever built that site, not customer feedback. Importing
+it would be the same fabrication this file has refused throughout, laundered
+through a previous website.
+
+**Still the only two routes to real reviews:** the Places API credentials, or
+SLN pasting reviews they have verified into `src/lib/testimonials.ts`.
+
+## Testimonials: saying what the quotes are — 18 September 2026
+
+**The question.** Whether to curate by hand instead of wiring the Places API,
+and specifically whether to show only the five-star reviews. The curated path
+already exists and is a reasonable choice for a site this size. The filtering is
+the part that needed a decision.
+
+**Decision.** The aggregate rating badge stays, and the section now states what
+the quotes are: "A selection of what people have written on our Google profile,
+published unedited. The rating is from all of them."
+
+Removing the badge was the other option and it is the wrong one. Three glowing
+quotes beside "4.8 / 5 · All 132 reviews" invite the reader to take the three as
+representative of the hundred — but the fix for that is not to delete the
+rating. The rating is the only figure in the section drawn from every review and
+the only one a visitor can verify; hiding it to make a selection less
+conspicuous would remove the honest half and keep the selective half. Stating
+the relationship is true whichever way SLN curates, and it costs nothing:
+"a selection, read them all on Google" reads as confident rather than defensive.
+
+The second clause appears only when a profile is configured, so the copy is
+never claiming a rating that is not on the page.
+
+**What keeps a curated set honest**, all of which the section already does:
+text unedited, every review attributed by name and linked back to the original,
+and the real aggregate shown rather than one computed from the chosen few.
+
+**Also fixed.** The attribution link's arrow is the shared `Arrow` at 22px,
+roughly three times the cap height of the label beside it, so "Google review ↗"
+broke onto a second line and read as an empty extra row in every card. Sized to
+the label and held on one line.
+
+**Verified.** Rendered with marked placeholder content at 1600 and 390: the lede
+sits under the title the way every other section's does, the score badge moves
+below the heading on a phone, the attribution holds one line, and no page
+overflows. Placeholder content removed afterwards — `testimonials.ts` is empty
+and no placeholder text remains in `src`.
+
+## Google reviews, live — 18 September 2026
+
+### What changed
+
+The homepage testimonials now read SLN's Google Business profile rather than
+waiting for someone to paste reviews into the repository.
+
+- `src/lib/google-reviews.ts` calls Places API (New) with a field mask of
+  `rating,userRatingCount,googleMapsUri,reviews`, and maps each review onto the
+  existing `Testimonial` shape. The key travels in the `X-Goog-Api-Key` header,
+  never in the URL where proxies would log it, and has no `NEXT_PUBLIC_` prefix,
+  so it cannot be inlined into a client bundle. The module is imported by one
+  server component and nothing else.
+- `resolveTestimonials()` prefers live reviews, falls back to the curated array
+  when the feed is unconfigured or fails, and reports which it used. With
+  neither, the section renders nothing — an empty panel on the homepage would be
+  worse than its absence.
+- The response is cached for a day. Google's Places policy permits thirty; a day
+  keeps a new review appearing promptly. `/` stays prerendered — confirmed in the
+  build output after the change.
+
+### What is deliberately not done
+
+No editing, shortening, reordering by sentiment, or dropping the reviews that
+read least well. The reviewer's own words are preferred over Google's
+translation of them, the review is attributed by name and linked back to Google,
+and reviews missing either text or an author are dropped rather than shown
+unattributed — an unattributed testimonial is indistinguishable from one the
+company wrote for itself. Ordering is newest first and nothing else.
+
+### Verified
+
+- Six tests against a stubbed Places API — no key needed and no request ever
+  made to Google. They cover: the field mapping; that the key is in the header
+  and absent from the URL; that the reviewer's original text wins over the
+  translation; that reviews without text or without an author are dropped; that
+  403, 429, 500 and a thrown network error each resolve to null rather than
+  failing a build; that a place with no reviews still yields its rating; and
+  that the resolver prefers live, falls back, and reports its source.
+- Build, typecheck and lint pass; `/` remains prerendered.
+
+### Still required from SLN
+
+| Needed | Blocks |
+| --- | --- |
+| `GOOGLE_PLACES_API_KEY` (Places API (New), restricted) | The live feed |
+| `GOOGLE_PLACE_ID` for the business | The live feed |
+
+Until both are set the section is silent. Pasting reviews into
+`src/lib/testimonials.ts` is the alternative and needs no credentials.
+
+## Inline enquiry and testimonials — 18 September 2026
+
+### What changed
+
+- **The enquiry form is now on the homepage and on every project page.**
+  `src/components/enquiry-section.tsx` is the closing frame both pages end on:
+  the dusk photograph the CTA used, with the form set on a sheet over it and
+  the phone number, email address and office beside it. It is the same
+  `EnquiryForm` the contact and channel-partner pages use — only `source`
+  changes, so a lead is filed by where it was raised. A project page preselects
+  its own community and prefills the message as a visit request; a sold-out one
+  does neither and asks a different question. The hero call to action on a
+  project page now moves to `#enquire` instead of leaving for `/contact`.
+- **`deliveryEnabled` is now optional on `EnquiryForm`.** The contact and
+  channel-partner pages are `force-dynamic` and read the webhook configuration
+  per request, so they still pass it. The homepage and project pages are
+  prerendered, where that check would be frozen at build time and could stay
+  wrong for the life of the deployment; they omit it and the form asks the
+  route instead. `/api/enquiry` answers 503 when no receiver is configured, and
+  the form treats that as the email-draft path rather than as a failure. Both
+  pages stay static — confirmed in the build output.
+- **A `lead_submit` event with `outcome: "draft"` now fires.** The email-draft
+  path recorded nothing before, which meant that with no receiver configured —
+  the current state — no form on the site reported a conversion at all.
+- **Testimonials.** `src/lib/testimonials.ts` models a Google review and the
+  business's overall rating; `src/components/home/testimonials.tsx` sets them as
+  testimony on warm paper between the clay section and the form. Both the list
+  and the rating are empty, so the section renders nothing at all and the
+  homepage is unchanged until SLN supplies reviews. Nothing was written to fill
+  it: a testimonial that the company wrote for itself is not a testimonial.
+
+### Fixed: the clay plate cropped the villa and lost its arch
+
+**Symptom.** In `05 / What we build in` the picture read as a slab of stone
+cladding and one window rather than a house, and the plate was a plain
+rectangle.
+
+**Root cause — two faults on one element.**
+
+1. *The frame's proportions were invented.* `.clay-plate .parallax` was
+   `aspect-ratio: 4 / 5`, a portrait window; `sundaram-palms.webp` is
+   2400 x 1623 landscape. Measured at 1920: `cover` rendered the source at
+   1282px wide inside a 693px frame, so **46% of the villa was discarded** from
+   the middle, and `Parallax`'s own `scale(1.18)` magnified what was left. This
+   is exactly the Phase 1 elevation fault repeated on another plate.
+2. *The arch was scaled out of its own aperture.* The radius sat on
+   `.plate-arch`, which is the figure `Parallax` scales by 1.18 so the pan has
+   somewhere to travel. Measured: the figure rendered 818 x 1023 inside a
+   693 x 867 clipping box, spilling 62px past each side and 78px past the top —
+   taking the curve with it. The doorway was never visible at rest.
+
+**Fix.** The ratio comes from the file (`aspect-ratio: 2400 / 1623`), so `cover`
+has nothing left to crop; the radius moved to `.clay-plate .parallax`, the box
+that actually clips and never moves; and the plate is centred in its column,
+because a plate shaped by a landscape picture is shorter than the three
+principles beside it.
+
+**Verified.** Measured at 1920, 1280 and 390: frame ratio 1.479 against a source
+ratio of 1.480, **0% of the source cropped** at all three, the radius on the
+aperture, and no horizontal overflow. Looked at in a real browser on the clay
+ground at 1600 and on a phone. A test now asserts the frame ratio matches the
+picture's to within 0.02 and that the radius is on the clipping box — the check
+the two occurrences of this bug both needed.
+
+**Note.** The plate is now a wide arch rather than a tall one, so it reads as a
+gateway rather than the doorway the section's comment describes. Showing the
+building was the more important of the two.
+
+### Fixed: navigation away from any page holding a `<noscript>`
+
+**Symptom.** Clicking through to the contact page from the homepage threw
+`NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be
+removed is not a child of this node`, with `section` on the stack. Loading
+`/contact` directly was fine, and reloading after the error was fine.
+
+**Root cause.** With scripting enabled the HTML parser treats everything inside
+`<noscript>` as raw text: measured in the browser, the `<noscript>` in the new
+enquiry section had exactly one child and it was a text node, not the `<style>`
+element React had rendered. React's tree still held that element, so unmounting
+the homepage — which is what a client-side navigation away from it does — made
+React call `removeChild` for a node the document did not contain. A full page
+load never mounts and unmounts the homepage, which is why reloading "fixed" it.
+
+**Fix.** No `<noscript>` anywhere. `@media (scripting: none)` hides the form and
+`@media (scripting: enabled)` hides the `.no-script` fallback line — both in
+`globals.css`, where the cascade and the parser cannot disagree. The same
+element was already in the contact and channel-partner pages with the same
+latent fault; all three are gone.
+
+**Verified.** Four consecutive client-side navigations across `/`, `/contact`
+and `/projects` with no page errors, and no `<noscript>` left in any page. Two
+tests added: the form is hidden and the direct line is shown with JavaScript
+disabled, and no route ships a `<noscript>` element. Both pass in Chromium,
+Firefox and WebKit, which also confirms `@media (scripting: none)` is supported
+in all three.
+
+### Fixed while doing it
+
+The result panel was never focused. `showFeedback()` scheduled
+`feedback.current?.focus()` in a `requestAnimationFrame` from inside the submit
+handler, which runs before React commits the state change — the panel did not
+exist yet, the ref was null, and focus silently stayed on the body. It is now an
+effect on `state`. This affected the contact and channel-partner forms too, and
+matters more now the panel can be a long way down a long page. Verified in a
+real browser and covered by a test.
+
+### Verified
+
+- Build, strict TypeScript and ESLint pass. `/` and all six project pages
+  remain prerendered.
+- Playwright: 60/60 across Chromium, Firefox and WebKit (45 before, plus five
+  new tests in each browser), including the axe WCAG A/AA checks on the
+  main page types and the no-overflow check at 1440, 1280, 1024, 768, 390 and
+  375 pixels. The additions cover the inline sections — the form is present and
+  the project is preselected, and the 503 fallback reaches the draft with focus
+  on the panel — the scripting fallbacks, and the plate proportions, both
+  described above.
+- Measured in a real browser at 1440, 1024 and 375: the enquire section is two
+  columns and then one, the form panel is ink on paper over the photograph at
+  every width, and no page overflows horizontally.
+- The testimonials section was measured against temporary local fixtures, which
+  were removed afterwards. Its cards are a subgrid, so the rating row, the
+  quote, the rule and the attribution align exactly across reviews of different
+  lengths — measured identical to the pixel at 1440, and per row of cards at
+  1024. The fixtures are not in the repository.
+
+### Still required from SLN, for these two sections
+
+| Needed | Blocks |
+| --- | --- |
+| Google reviews — text, name, rating, date, link | The testimonials section renders nothing without them |
+| Overall Google rating and review count | The score beside the heading |
+
+### Known, not fixed
+
+In development (`next dev --hostname 0.0.0.0`) the enquiry route rejects the
+browser's own submissions with 403: it compares the `Origin` header against
+`new URL(request.url).origin`, which resolves to the bind address
+(`http://0.0.0.0:3000`) rather than the host the page was served from. This
+predates these changes and does not affect the production build the test suite
+exercises, but it means the form cannot be submitted by hand against `npm run
+dev`. Worth confirming behind a reverse proxy before launch.
+
 ## Platform upgrade — 13 September 2026
 
 ### Still required from SLN

@@ -3,6 +3,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { projects } from "../src/lib/content";
 import { validateEnquiry } from "../src/lib/enquiry";
 import { POST } from "../src/app/api/enquiry/route";
+import { setRepository } from "../src/lib/leads/repository";
+import { rm } from "node:fs/promises";
+import { join } from "node:path";
 
 const routes = [
   "/",
@@ -171,6 +174,17 @@ test("main page types have no automated WCAG A/AA violations", async ({
 });
 
 test("server rejects invalid enquiries and reports actual delivery outcomes", async () => {
+  // This test calls the route handler in-process, where NODE_ENV is not
+  // "production" and the lead store is therefore live. Left alone, every run
+  // filed its fixtures into the developer's own inbox — seven "Test Visitor"
+  // enquiries turned up in it before this was noticed.
+  //
+  // Clearing the cached repository is not enough on its own: the next call
+  // simply builds another one against the default file. The store has to be
+  // pointed somewhere disposable first.
+  const leadFile = join(process.cwd(), ".admin-data", `route-test-${process.pid}.json`);
+  process.env.LEAD_DATA_FILE = leadFile;
+  setRepository(null);
   const input = {
     name: "Test Visitor",
     phone: "+91 99999 99999",
@@ -197,6 +211,23 @@ test("server rejects invalid enquiries and reports actual delivery outcomes", as
       body: JSON.stringify(body),
     });
   expect((await POST(req(input, "https://other.example"))).status).toBe(403);
+  // The check compares Origin to the Host the browser asked for, not to the
+  // address the server is bound to. `next dev --hostname 0.0.0.0` makes those
+  // differ, and the site's own form was getting 403 from its own API.
+  const hosted = (origin: string, host: string) =>
+    new Request("http://0.0.0.0:3000/api/enquiry", {
+      method: "POST",
+      headers: { origin, host, "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  // Same host, bound elsewhere: allowed (503 = accepted, no receiver configured).
+  expect((await POST(hosted("http://localhost:3000", "localhost:3000"))).status).not.toBe(403);
+  // Different host: still refused.
+  expect((await POST(hosted("https://evil.example", "localhost:3000"))).status).toBe(403);
+  // With no Host header at all — a directly constructed Request, never a
+  // browser — the URL stands in for it, so same-origin still resolves.
+  expect((await POST(req(input, "http://localhost"))).status).not.toBe(403);
+  expect((await POST(req(input, "https://elsewhere.example"))).status).toBe(403);
   expect((await POST(req({ ...input, email: "invalid" }))).status).toBe(400);
   expect(
     (await POST(req({ ...input, message: "x".repeat(17000) }))).status,
@@ -221,6 +252,9 @@ test("server rejects invalid enquiries and reports actual delivery outcomes", as
     };
     expect((await POST(req())).status).toBe(200);
   } finally {
+    await rm(leadFile, { force: true });
+    delete process.env.LEAD_DATA_FILE;
+    setRepository(null);
     globalThis.fetch = originalFetch;
     if (endpoint === undefined) delete process.env.ENQUIRY_WEBHOOK_URL;
     else process.env.ENQUIRY_WEBHOOK_URL = endpoint;
@@ -336,6 +370,307 @@ test("a project page shows only the sections it has data for", async ({
   expect(printed.slice(0, numbers)).toEqual(
     Array.from({ length: numbers }, (_, i) => String(i + 1).padStart(2, "0")),
   );
+});
+
+/**
+ * The header links used to answer a hover with motion alone: the label rolled
+ * up and was replaced by an identical copy, so once it landed the header looked
+ * exactly as it had before. Hold still on a link and nothing said you were on
+ * it.
+ *
+ * That is worst for the people this suite runs as. Every test here uses
+ * `reducedMotion: "reduce"`, and the reduced-motion block collapses every
+ * transition to 0.001ms — so for those visitors the roll did not happen at all
+ * and the hover was entirely silent. This test therefore runs in the suite's
+ * default mode on purpose: it asserts a state that does not depend on movement.
+ */
+test("nav links answer a hover with a state, not only a movement", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const link = page.locator(".desktop-nav .nav-link", { hasText: "Our story" });
+
+  const ruleWidth = async () =>
+    link.evaluate((el) => {
+      const t = getComputedStyle(el, "::after").transform;
+      if (t === "none") return 0;
+      // matrix(a, b, c, d, e, f) — `a` is the horizontal scale.
+      return Number(t.slice(t.indexOf("(") + 1).split(",")[0]);
+    });
+
+  expect(await ruleWidth(), "rule should be undrawn at rest").toBe(0);
+  await link.hover();
+  await expect
+    .poll(ruleWidth, { message: "rule should be drawn under a hovered link" })
+    .toBe(1);
+});
+
+/**
+ * A button's hover fill is an absolutely positioned `::before`. A positioned
+ * box paints above non-positioned in-flow content, and a bare text node cannot
+ * be lifted out of the way because only an element can carry a `z-index` — so a
+ * label written straight into a button disappeared under the amber on hover.
+ * It happened on the enquiry form's submit button and on the error page.
+ *
+ * Both halves are checked: the fill has to paint behind the content, which
+ * makes the bug impossible whatever the markup, and every label still has to be
+ * an element, which keeps the buttons consistent and catches the day someone
+ * puts the fill back in front.
+ */
+test("button labels survive the hover fill", async ({ page }) => {
+  for (const route of ["/", "/contact", "/projects/nidhi-aura"]) {
+    await page.goto(route);
+
+    const buttons = await page.evaluate(() => {
+      const found = [...document.querySelectorAll(".button")];
+      return {
+        count: found.length,
+        // The fill must sit behind the content, not in front of it.
+        fillZIndex: found.map((b) => getComputedStyle(b, "::before").zIndex),
+        // A label React wrote as a bare text node cannot be lifted above a
+        // positioned box; every one of them must be wrapped in an element.
+        withBareLabels: found
+          .filter((b) =>
+            [...b.childNodes].some(
+              (n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim(),
+            ),
+          )
+          .map((b) => b.className + ": " + b.textContent?.trim()),
+      };
+    });
+
+    // Guard against the check passing on a page that happens to have none.
+    expect(buttons.count, `${route} has no .button to check`).toBeGreaterThan(0);
+    expect(buttons.withBareLabels, route).toEqual([]);
+    for (const z of buttons.fillZIndex) {
+      expect(Number(z), `${route}: hover fill must paint behind the label`).toBeLessThan(0);
+    }
+  }
+});
+
+/**
+ * ScrollTrigger's `pin` wraps the pinned element in a `div.pin-spacer` and
+ * moves it inside — a structural edit to DOM React believes it owns. When the
+ * pinned element is also a component's outermost node, it is one of the topmost
+ * host nodes React removes on unmount, and `parent.removeChild(section)` then
+ * throws `NotFoundError: The node to be removed is not a child of this node`.
+ * Every client-side navigation away from the homepage died on it.
+ *
+ * Two checks, because one alone would not have caught it:
+ *
+ *  - the structural rule, which fails the moment a pin is attached to a
+ *    component root again, whether or not anyone navigates in a test;
+ *  - the behaviour, navigating the way a visitor does.
+ *
+ * Both need real motion and a desktop width: the pins are built inside
+ * `gsap.matchMedia()` and exist under no other conditions. The rest of the
+ * suite runs with reduced motion, where this bug is invisible — which is
+ * exactly how it reached the homepage twice.
+ */
+test.describe("pinned sections and client-side navigation", () => {
+  test.use({ reducedMotion: "no-preference", viewport: { width: 1440, height: 900 } });
+
+  test("no pin-spacer is ever a direct child of main", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    // Let every matchMedia timeline build.
+    await page.waitForTimeout(1500);
+
+    const dom = await page.evaluate(() => {
+      const main = document.querySelector("main")!;
+      return {
+        spacersTotal: document.querySelectorAll(".pin-spacer").length,
+        spacersUnderMain: [...main.children].filter((c) =>
+          c.classList.contains("pin-spacer"),
+        ).length,
+        mainChildren: [...main.children].map((c) => c.className.split(" ")[0]),
+      };
+    });
+
+    // The pins must actually exist, or this test would pass by doing nothing.
+    expect(dom.spacersTotal, JSON.stringify(dom)).toBeGreaterThan(0);
+    expect(dom.spacersUnderMain, JSON.stringify(dom)).toBe(0);
+  });
+
+  test("navigating away from the pinned homepage does not throw", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => {
+      // WebKit reports a cancelled Next.js RSC prefetch as a page error
+      // ("…?_rsc=… due to access control checks"), and navigating briskly —
+      // which is the whole point of this test — cancels them routinely. It is
+      // browser noise about a request nobody is waiting for, already recorded
+      // in docs/validation.md from an earlier session.
+      //
+      // The filter is deliberately narrow: both an `_rsc=` prefetch URL and
+      // that exact phrase. A removeChild NotFoundError, which is what this test
+      // exists to catch, matches neither and still fails the run.
+      const cancelledPrefetch =
+        error.message.includes("_rsc=") &&
+        error.message.includes("access control checks");
+      if (!cancelledPrefetch) errors.push(error.message);
+    });
+
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(1200);
+
+    for (const href of ["/about", "/projects", "/contact", "/careers"]) {
+      // Back to the homepage each time, scrolled through both pinned sections,
+      // so the teardown under test is the one a visitor actually triggers.
+      await page.goto("/");
+      await page.waitForTimeout(800);
+      await page.mouse.wheel(0, 2400);
+      await page.waitForTimeout(600);
+
+      await page.evaluate((target) => {
+        const link =
+          [...document.querySelectorAll<HTMLAnchorElement>(`a[href="${target}"]`)].find(
+            (a) => a.offsetParent !== null,
+          ) ?? document.querySelector<HTMLAnchorElement>(`a[href="${target}"]`);
+        link?.click();
+      }, href);
+
+      await page.waitForURL(`**${href}`);
+      // Assert the errors first: a broken teardown shows up here as the
+      // removeChild NotFoundError, which names the problem, before it shows up
+      // as a page that failed to render, which does not.
+      expect(errors, `navigating to ${href}`).toEqual([]);
+      await expect(page.locator("main h1")).toBeVisible();
+    }
+  });
+});
+
+/**
+ * A frame whose proportions are invented rather than taken from the picture is
+ * how this site has twice lost the architecture it was showing: `cover` scales
+ * the render to fill the box and silently discards whatever does not fit. The
+ * elevation strip lost its rooflines that way; the clay plate lost 46% of the
+ * villa. Ratios are checked against the file, not eyeballed.
+ */
+test("image plates are shaped by their pictures, not the other way round", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const frame = page.locator(".clay-plate .parallax");
+  await frame.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => {
+    const img = document.querySelector<HTMLImageElement>(".clay-plate img");
+    return !!img && img.complete && img.naturalWidth > 0;
+  });
+
+  const plate = await page.evaluate(() => {
+    const box = document.querySelector<HTMLElement>(".clay-plate .parallax")!;
+    const img = document.querySelector<HTMLImageElement>(".clay-plate img")!;
+    const r = box.getBoundingClientRect();
+    return {
+      frameRatio: r.width / r.height,
+      sourceRatio: img.naturalWidth / img.naturalHeight,
+      // The arch has to be on the box that clips, not on the figure inside it:
+      // the figure is scaled up for the parallax pan and its own corners are
+      // pushed outside the aperture, taking the curve with them.
+      radiusOnAperture: getComputedStyle(box).borderRadius,
+    };
+  });
+
+  expect(Math.abs(plate.frameRatio - plate.sourceRatio)).toBeLessThan(0.02);
+  expect(plate.radiusOnAperture).not.toBe("0px");
+});
+
+/**
+ * The form cannot submit without JavaScript, so it is hidden and a direct line
+ * to the team takes its place. Both halves are expressed in the cascade rather
+ * than in a `<noscript>` element: with scripting enabled the parser reduces
+ * that element's contents to raw text while React still expects the elements
+ * it rendered, so unmounting a page holding one killed the next client-side
+ * navigation with a `removeChild` NotFoundError.
+ */
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("hides the enquiry form and leaves a way to reach the team", async ({
+    page,
+  }) => {
+    for (const route of ["/contact", "/channel-partners"]) {
+      await page.goto(route);
+      await expect(page.locator(".enquiry-form")).toBeHidden();
+      const fallback = page.locator(".no-script");
+      await expect(fallback).toBeVisible();
+      await expect(fallback).toContainText("+91 80950 44474");
+    }
+  });
+});
+
+test("no page ships a noscript element, which React and the parser disagree about", async ({
+  page,
+}) => {
+  for (const route of ["/", "/contact", "/channel-partners", "/projects/nidhi-aura"]) {
+    await page.goto(route);
+    expect(await page.locator("noscript").count(), route).toBe(0);
+  }
+});
+
+/**
+ * The homepage and every project page now carry the enquiry form itself rather
+ * than a link to it. Two things have to hold for that to be worth doing: the
+ * project page must arrive at the form already knowing what it is about, and
+ * the form must still reach the email-draft path on a page that is prerendered
+ * and therefore cannot read the webhook configuration for itself.
+ */
+test.describe("inline enquiry sections", () => {
+  test("carry the form, with the project already chosen", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#enquire .enquiry-form")).toBeVisible();
+    await expect(page.locator("#enquire select[name=project]")).toHaveValue("");
+
+    await page.goto("/projects/nidhi-aura");
+    // The hero's call to action moves down this page instead of leaving it.
+    await expect(page.locator(".project-hero .button")).toHaveAttribute(
+      "href",
+      "#enquire",
+    );
+    await expect(page.locator("#enquire select[name=project]")).toHaveValue(
+      "nidhi-aura",
+    );
+    await expect(page.locator("#enquire textarea")).toHaveValue(
+      /arrange a visit/,
+    );
+
+    // A sold-out community asks a different question, and must not preselect
+    // itself as something to enquire about buying.
+    await page.goto("/projects/palazzo");
+    await expect(page.locator("#enquire select[name=project]")).toHaveValue("");
+    await expect(page.locator("#enquire-title")).toContainText("comes next");
+  });
+
+  test("fall back to the email draft when the route reports no receiver", async ({
+    page,
+  }) => {
+    await page.route("**/api/enquiry", (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "Please contact us by email or phone." }),
+      }),
+    );
+    await page.goto("/projects/nidhi-aura");
+    await page.locator("#enquire #name").fill("Test Visitor");
+    await page.locator("#enquire #phone").fill("+91 99999 99999");
+    await page.locator("#enquire #email").fill("visitor@example.com");
+    await page.locator("#enquire").getByRole("checkbox").check();
+    await page.locator("#enquire").getByRole("button", { name: "Send your enquiry" }).click();
+
+    const status = page.locator("#enquire").getByRole("status");
+    await expect(status).toContainText("has not been sent yet");
+    // The panel is where the outcome is, so it is where focus goes.
+    await expect(status).toBeFocused();
+    const href = await page
+      .getByRole("link", { name: "Open email draft" })
+      .getAttribute("href");
+    expect(decodeURIComponent(href!)).toContain("SLN Nidhi Aura");
+    expect(href).toMatch(/^mailto:sales@slninfra\.net\?/);
+  });
 });
 
 /**

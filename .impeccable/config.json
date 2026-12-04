@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          "src/app/globals.css"
+        ],
+        "createdAt": "2026-09-18T09:13:48.968Z",
+        "reason": "Claude's call, delegated by the user ('do what you think is optimal') - not a user confirmation of the technical point. Sole hit is .header-inner's 'transition: padding', which the 12 Sep review considered and deliberately kept: it IS the header condensation, fires once per threshold crossing rather than per frame, and is contained to a position:fixed element with six children. That same review converted the logo and menu-trigger from width to transform:scale, so the rule was applied where it mattered. Measured after: mobile Lighthouse 87 perf / 100 a11y / 100 BP / 100 SEO, TBT 70ms (docs/validation.md). Scoped to this one file so the rule still fires on every component; revisit if the header mechanism changes."
+      }
+    ]
+  }
+}

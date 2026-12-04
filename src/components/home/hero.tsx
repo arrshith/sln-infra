@@ -13,6 +13,7 @@ import {
   prefersReducedMotion,
   registerGsap,
 } from "@/lib/motion";
+import { PinHost } from "@/components/motion/pin-host";
 
 /**
  * The hero is staged as an architect's elevation: the drawing sheet opens from a
@@ -231,94 +232,99 @@ export function Hero() {
   }).props;
 
   return (
-    <section className="hero" ref={root} aria-labelledby="hero-title">
-      <div className="hero-frame">
-        <div className="hero-media">
-          <picture>
-            <source
-              media="(max-width: 767px)"
-              srcSet={mobileHero.srcSet}
-              sizes="100vw"
-            />
-            {/* No `preload` here: a preload link cannot carry the <source>
-                media condition, so it fetches the landscape crop on phones that
-                will only ever paint the portrait one — and it competes with the
-                real LCP image for bandwidth. `loading`/`fetchPriority` do the
-                job correctly for both. */}
-            <Image
-              src="/images/nidhi-palms.webp"
-              alt="Architectural visualisation of SLN Nidhi Palms at dusk — a contemporary villa with warm lit interiors, framed by jacaranda and bamboo"
-              fill
-              sizes="100vw"
-              loading="eager"
-              fetchPriority="high"
-            />
-          </picture>
+    // PinHost, not decoration: this hero is pinned, and a pinned element that
+    // is also a component's outermost node breaks the next client-side
+    // navigation. See components/motion/pin-host.tsx.
+    <PinHost>
+      <section className="hero" ref={root} aria-labelledby="hero-title">
+        <div className="hero-frame">
+          <div className="hero-media">
+            <picture>
+              <source
+                media="(max-width: 767px)"
+                srcSet={mobileHero.srcSet}
+                sizes="100vw"
+              />
+              {/* No `preload` here: a preload link cannot carry the <source>
+                  media condition, so it fetches the landscape crop on phones that
+                  will only ever paint the portrait one — and it competes with the
+                  real LCP image for bandwidth. `loading`/`fetchPriority` do the
+                  job correctly for both. */}
+              <Image
+                src="/images/nidhi-palms.webp"
+                alt="Architectural visualisation of SLN Nidhi Palms at dusk — a contemporary villa with warm lit interiors, framed by jacaranda and bamboo"
+                fill
+                sizes="100vw"
+                loading="eager"
+                fetchPriority="high"
+              />
+            </picture>
+          </div>
+          <div className="hero-shade" />
+          <div className="hero-veil" />
         </div>
-        <div className="hero-shade" />
-        <div className="hero-veil" />
-      </div>
 
-      {/* Drawing-sheet annotation: the vertical rail that runs the left margin
-          of every full-bleed frame on the site. */}
-      <div className="hero-rail" aria-hidden="true">
-        <span className="hero-rail-line" />
-        <span className="rail-text">SLN INFRA — VILLA COMMUNITIES</span>
-      </div>
-
-      <div className="hero-copy">
-        <div className="hero-copy-top">
-          <p className="hero-eyebrow label">
-            <span className="label-tick" />
-            Est. 2018 <span className="label-sep">/</span> Bengaluru &amp;
-            Hyderabad
-          </p>
+        {/* Drawing-sheet annotation: the vertical rail that runs the left margin
+            of every full-bleed frame on the site. */}
+        <div className="hero-rail" aria-hidden="true">
+          <span className="hero-rail-line" />
+          <span className="rail-text">SLN INFRA — VILLA COMMUNITIES</span>
         </div>
-        <h1 id="hero-title" className="hero-headline">
-          <span className="hero-line hero-line-1">
-            <span>Space to live.</span>
-          </span>
-          <span className="hero-line hero-line-2">
-            <span>
-              Room to <em>belong.</em>
+
+        <div className="hero-copy">
+          <div className="hero-copy-top">
+            <p className="hero-eyebrow label">
+              <span className="label-tick" />
+              Est. 2018 <span className="label-sep">/</span> Bengaluru &amp;
+              Hyderabad
+            </p>
+          </div>
+          <h1 id="hero-title" className="hero-headline">
+            <span className="hero-line hero-line-1">
+              <span>Space to live.</span>
             </span>
-          </span>
-        </h1>
-        <div className="hero-copy-bottom">
-          <p className="hero-sub">
-            Considered homes. Connected communities.
-            <br />A more meaningful way to live.
-          </p>
-          <div className="hero-actions">
-            <Magnetic>
-              <Link className="button button-amber" href="/projects">
-                <span>Explore our projects</span>
-                <Arrow diagonal />
-              </Link>
-            </Magnetic>
+            <span className="hero-line hero-line-2">
+              <span>
+                Room to <em>belong.</em>
+              </span>
+            </span>
+          </h1>
+          <div className="hero-copy-bottom">
+            <p className="hero-sub">
+              Considered homes. Connected communities.
+              <br />A more meaningful way to live.
+            </p>
+            <div className="hero-actions">
+              <Magnetic>
+                <Link className="button button-amber" href="/projects">
+                  <span>Explore our projects</span>
+                  <Arrow diagonal />
+                </Link>
+              </Magnetic>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="hero-foot">
-        <a href="#manifesto" className="hero-scroll">
-          <span className="scroll-rule" />
-          <span>Discover the SLN way</span>
-        </a>
-        <Link
-          href="/projects/nidhi-palms"
-          className="hero-focus"
-          data-cursor="View"
-        >
-          <span className="hero-focus-meta label">
-            In focus <span className="label-sep">/</span> Bengaluru
-          </span>
-          <span className="hero-focus-name">SLN Nidhi Palms</span>
-          <span className="hero-focus-arrow">
-            <Arrow diagonal />
-          </span>
-        </Link>
-      </div>
-    </section>
+        <div className="hero-foot">
+          <a href="#manifesto" className="hero-scroll">
+            <span className="scroll-rule" />
+            <span>Discover the SLN way</span>
+          </a>
+          <Link
+            href="/projects/nidhi-palms"
+            className="hero-focus"
+            data-cursor="View"
+          >
+            <span className="hero-focus-meta label">
+              In focus <span className="label-sep">/</span> Bengaluru
+            </span>
+            <span className="hero-focus-name">SLN Nidhi Palms</span>
+            <span className="hero-focus-arrow">
+              <Arrow diagonal />
+            </span>
+          </Link>
+        </div>
+      </section>
+    </PinHost>
   );
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { projects } from "@/lib/content";
 import { MQ, registerGsap } from "@/lib/motion";
+import { PinHost } from "@/components/motion/pin-host";
 
 /**
  * An elevation sheet: SLN's communities drawn side by side and seen head on,
@@ -99,85 +100,90 @@ export function Streetscape() {
   }, []);
 
   return (
-    <section
-      className="street"
-      id="elevation"
-      ref={root}
-      aria-labelledby="street-title"
-    >
-      <div className="street-head sheet">
-        <p className="sheet-index label">
-          <span className="label-num">02</span>
-          <span className="label-sep">/</span> Elevation
-        </p>
-        <h2 id="street-title" className="street-title">
-          Seen from the <em>street.</em>
-        </h2>
-      </div>
-
-      {/* Below the pin breakpoint this is a real scroll container, so it has to
-          be reachable and operable from the keyboard like any other. */}
-      <div
-        className="street-viewport"
-        tabIndex={0}
-        role="region"
-        aria-label="SLN elevations, scroll horizontally"
+    // PinHost, not decoration: this section is pinned, and a pinned element
+    // that is also a component's outermost node breaks the next client-side
+    // navigation. See components/motion/pin-host.tsx.
+    <PinHost>
+      <section
+        className="street"
+        id="elevation"
+        ref={root}
+        aria-labelledby="street-title"
       >
-        <ol className="street-track">
-          {plates.map((project, i) => {
-            const plate = project.elevation!;
-            return (
-              <li
-                key={project.slug}
-                className="street-plate"
-                // The one piece of geometry that has to come from the data: the
-                // plate is as wide as this particular facade needs to be.
-                style={{ aspectRatio: `${plate.width} / ${plate.height}` }}
-              >
-                <Link
-                  href={`/projects/${project.slug}`}
-                  className="street-plate-link"
-                  data-cursor="Explore"
-                >
-                  <Image
-                    src={plate.src}
-                    alt={plate.alt}
-                    fill
-                    sizes="(max-width: 767px) 70vw, (max-width: 1023px) 55vw, 45vw"
-                    loading="lazy"
-                  />
-                </Link>
-                <div className="street-note">
-                  <span className="street-note-rule" />
-                  <span className="label">
-                    <span className="label-num">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="label-sep">/</span> {project.name}
-                  </span>
-                  {/* Place only. The configuration is carried by the project
-                      index below and by the project's own page; repeating it
-                      here would wrap unpredictably on the narrow portrait
-                      plate and say nothing new. */}
-                  <p>
-                    {project.location}, {project.city}
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+        <div className="street-head sheet">
+          <p className="sheet-index label">
+            <span className="label-num">02</span>
+            <span className="label-sep">/</span> Elevation
+          </p>
+          <h2 id="street-title" className="street-title">
+            Seen from the <em>street.</em>
+          </h2>
+        </div>
 
-      <div className="street-foot sheet">
-        <span className="label muted">
-          Architectural visualisations <span className="label-sep">/</span>{" "}
-          Bengaluru &amp; Hyderabad
-        </span>
-        <span className="street-progress" aria-hidden="true">
-          <span className="street-progress-bar" />
-        </span>
-      </div>
-    </section>
+        {/* Below the pin breakpoint this is a real scroll container, so it has to
+            be reachable and operable from the keyboard like any other. */}
+        <div
+          className="street-viewport"
+          tabIndex={0}
+          role="region"
+          aria-label="SLN elevations, scroll horizontally"
+        >
+          <ol className="street-track">
+            {plates.map((project, i) => {
+              const plate = project.elevation!;
+              return (
+                <li
+                  key={project.slug}
+                  className="street-plate"
+                  // The one piece of geometry that has to come from the data: the
+                  // plate is as wide as this particular facade needs to be.
+                  style={{ aspectRatio: `${plate.width} / ${plate.height}` }}
+                >
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className="street-plate-link"
+                    data-cursor="Explore"
+                  >
+                    <Image
+                      src={plate.src}
+                      alt={plate.alt}
+                      fill
+                      sizes="(max-width: 767px) 70vw, (max-width: 1023px) 55vw, 45vw"
+                      loading="lazy"
+                    />
+                  </Link>
+                  <div className="street-note">
+                    <span className="street-note-rule" />
+                    <span className="label">
+                      <span className="label-num">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="label-sep">/</span> {project.name}
+                    </span>
+                    {/* Place only. The configuration is carried by the project
+                        index below and by the project's own page; repeating it
+                        here would wrap unpredictably on the narrow portrait
+                        plate and say nothing new. */}
+                    <p>
+                      {project.location}, {project.city}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        <div className="street-foot sheet">
+          <span className="label muted">
+            Architectural visualisations <span className="label-sep">/</span>{" "}
+            Bengaluru &amp; Hyderabad
+          </span>
+          <span className="street-progress" aria-hidden="true">
+            <span className="street-progress-bar" />
+          </span>
+        </div>
+      </section>
+    </PinHost>
   );
 }

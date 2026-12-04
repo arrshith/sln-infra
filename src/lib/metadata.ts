@@ -63,3 +63,84 @@ export function projectMetadata(project: Project): Metadata {
     project.seo,
   );
 }
+
+/**
+ * The same metadata, with any override the team has saved in the admin applied
+ * on top.
+ *
+ * Pages call this from `generateMetadata` rather than exporting a constant, and
+ * that does not make them dynamic: reading the override is a file read, not a
+ * request-time API, so every page is still prerendered at build. Saving an
+ * override in the admin calls `revalidatePath`, which is what makes the change
+ * appear without a deploy.
+ *
+ * Precedence, narrowest first: the admin override, then the `seo` field on the
+ * record, then the page's own copy. Anything the editor leaves blank falls
+ * through rather than blanking the tag — an empty description saved by accident
+ * should not strip the page's real one.
+ */
+export async function resolveMetadata(
+  base: Metadata,
+  path: string,
+): Promise<Metadata> {
+  const { seoStore } = await import("./admin/seo-store");
+  const store = seoStore();
+  if (!store) return base;
+
+  const override = await store.get(path).catch(() => null);
+  if (!override) return base;
+
+  const title = override.title?.trim();
+  const description = override.description?.trim();
+  const ogTitle = override.ogTitle?.trim() || title;
+  const ogDescription = override.ogDescription?.trim() || description;
+  const ogImage = override.ogImage?.trim();
+
+  return {
+    ...base,
+    ...(title ? { title: { absolute: `${title} | SLN Infra` } } : {}),
+    ...(description ? { description } : {}),
+    ...(override.focusKeyword?.trim()
+      ? { keywords: [override.focusKeyword.trim()] }
+      : {}),
+    openGraph: {
+      ...base.openGraph,
+      ...(ogTitle ? { title: `${ogTitle} | SLN Infra` } : {}),
+      ...(ogDescription ? { description: ogDescription } : {}),
+      ...(ogImage ? { images: [{ url: ogImage, alt: ogTitle ?? "" }] } : {}),
+    },
+    twitter: {
+      ...base.twitter,
+      ...(ogTitle ? { title: `${ogTitle} | SLN Infra` } : {}),
+      ...(ogDescription ? { description: ogDescription } : {}),
+      ...(ogImage ? { images: [ogImage] } : {}),
+    },
+  };
+}
+
+/**
+ * Every path the SEO editor offers. Project pages are expanded from the content
+ * layer so a new community appears in the editor the moment it is added, rather
+ * than when somebody remembers to update a list.
+ */
+export function editablePaths(projectSlugs: string[]): {
+  path: string;
+  label: string;
+}[] {
+  return [
+    { path: "/", label: "Home" },
+    { path: "/projects", label: "All communities" },
+    { path: "/projects/completed", label: "Completed communities" },
+    { path: "/projects/ongoing", label: "Ongoing communities" },
+    { path: "/projects/upcoming", label: "Upcoming communities" },
+    ...projectSlugs.map((slug) => ({
+      path: `/projects/${slug}`,
+      label: `Community — ${slug}`,
+    })),
+    { path: "/about", label: "About" },
+    { path: "/contact", label: "Contact" },
+    { path: "/careers", label: "Careers" },
+    { path: "/blog", label: "Journal" },
+    { path: "/channel-partners", label: "Channel partners" },
+  ];
+}

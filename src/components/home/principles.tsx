@@ -11,8 +11,14 @@ import { MQ, registerGsap } from "@/lib/motion";
 /**
  * The one section painted in colour. Clay is taken straight from the stone
  * cladding in the Sundaram Palms visualisation that sits beside it, and the
- * plate is cut as an arch — a doorway, the smallest piece of architecture there
- * is. Three ideas, three rules, nothing else competing for attention.
+ * plate is cut as an arch — the smallest piece of architecture there is. Three
+ * ideas, three rules, nothing else competing for attention.
+ *
+ * The arch is wide rather than tall, and that is the render's doing rather than
+ * a preference: `sundaram-palms.webp` is landscape, and the portrait opening
+ * this once had could only hold it by throwing away 46% of the villa. A frame
+ * takes its proportions from its picture here — see the note on
+ * `.clay-plate .parallax` in globals.css.
  *
  * The colour arrives as a field wiping down the page rather than an edge you
  * cross, which is what stops the change of world reading as a seam between two

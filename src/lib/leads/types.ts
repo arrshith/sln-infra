@@ -31,6 +31,22 @@ export type LeadStatus =
   | "lost"
   | "duplicate";
 
+/**
+ * How each status is written on screen. Kept beside the union so a new status
+ * cannot be added without deciding what to call it — a raw `site_visit` leaking
+ * into the inbox is the usual result of keeping these apart.
+ */
+export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
+  new: "New",
+  contacted: "Contacted",
+  qualified: "Qualified",
+  site_visit: "Site visit",
+  negotiation: "Negotiation",
+  booked: "Booked",
+  lost: "Lost",
+  duplicate: "Duplicate",
+};
+
 export const LEAD_STATUSES: LeadStatus[] = [
   "new",
   "contacted",

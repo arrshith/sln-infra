@@ -3,8 +3,7 @@ import { recordLead } from "@/lib/leads";
 import type { LeadSource } from "@/lib/leads";
 
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  if (!origin || origin !== new URL(request.url).origin)
+  if (!sameOrigin(request))
     return Response.json({ error: "Invalid request origin." }, { status: 403 });
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return Response.json({ error: "JSON is required." }, { status: 415 });
@@ -43,7 +42,7 @@ export async function POST(request: Request) {
   const source = pickSource(input);
   const outcome = await recordLead(result.data, {
     source,
-    metadata: { origin },
+    metadata: { origin: request.headers.get("origin") ?? "" },
   });
 
   const endpoint = process.env.ENQUIRY_WEBHOOK_URL;
@@ -109,4 +108,45 @@ function pickSource(input: unknown): LeadSource {
   return allowed.includes(value as LeadSource)
     ? (value as LeadSource)
     : "contact";
+}
+
+/**
+ * The cross-site request check: did the browser come from this site?
+ *
+ * Compared against the `Host` header — the name the browser actually asked for
+ * — rather than `new URL(request.url).origin`, which is the address the server
+ * is *bound* to. Those differ more often than they look:
+ *
+ *   - `next dev --hostname 0.0.0.0` makes `request.url` say `0.0.0.0:3000`
+ *     while the browser says `localhost:3000`. Every enquiry from the site's
+ *     own form was rejected with 403 in development, which meant the form could
+ *     not be exercised locally at all.
+ *   - The same mismatch appears on any host reached by a name the server does
+ *     not bind literally.
+ *
+ * Comparing Origin to Host is the standard same-origin test and is what a CSRF
+ * check actually needs: a cross-site form post carries the attacker's Origin
+ * and this site's Host, and still fails. A reverse proxy must pass the public
+ * Host through, which the README already requires of it.
+ */
+function sameOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+
+  // Prefer the Host header, falling back to the request URL. Every browser
+  // sends Host, so the fallback only applies where a Request was constructed
+  // directly — tests, and server-to-server calls — and there the URL is the
+  // only statement of intent available.
+  const expected = request.headers.get("host") ?? safeHost(request.url);
+  if (!expected) return false;
+
+  return safeHost(origin) === expected;
+}
+
+function safeHost(value: string): string | null {
+  try {
+    return new URL(value).host;
+  } catch {
+    return null;
+  }
 }

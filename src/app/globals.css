@@ -320,6 +320,34 @@ em {
 }
 
 /* ==========================================================================
+   SCRIPTING FALLBACKS
+
+   The enquiry form cannot submit without JavaScript, so it is hidden and a
+   direct line to the team takes its place.
+
+   Both halves are expressed here rather than in a `<noscript>` element, and
+   that is not a style preference. With scripting enabled the HTML parser turns
+   everything inside `<noscript>` into a single raw text node, while React goes
+   on believing the elements it rendered are really there. Unmounting the page
+   that holds one — any client-side navigation away from it — then makes React
+   call `removeChild` on a node the document does not have, and the navigation
+   dies with "NotFoundError: The node to be removed is not a child of this
+   node". The cascade has no such disagreement with the parser.
+   ========================================================================== */
+
+@media (scripting: enabled) {
+  .no-script {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  .enquiry-form {
+    display: none;
+  }
+}
+
+/* ==========================================================================
    MOTION PRIMITIVES
    ========================================================================== */
 
@@ -416,12 +444,23 @@ em {
 }
 
 /* The fill rises from the bottom edge rather than fading — the same gesture as
-   every other reveal on the site. */
+   every other reveal on the site.
+
+   It sits at `z-index: -1`, not 0, and that is a correctness fix rather than a
+   tidy-up. At 0 the fill is a positioned box painting above every
+   non-positioned child, so the only content that survived a hover was content
+   explicitly lifted to `z-index: 1` — which a bare text node cannot be. A label
+   written straight into the button, with no `<span>` around it, simply
+   disappeared under the amber on hover; it happened twice, on the enquiry form
+   and the error page. Behind the content, the fill cannot swallow anything,
+   whether or not the next person remembers the span. `isolation: isolate` on
+   `.button` keeps the negative index inside the button, so it never slips
+   behind the page. */
 .button::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   transform: scaleY(0);
   transform-origin: bottom;
   transition: transform 0.5s var(--ease);
@@ -781,11 +820,44 @@ em {
   gap: clamp(18px, 2.4vw, 42px);
 }
 
-/* Hover swaps the label for an identical copy rising from below. */
+/* Hover swaps the label for an identical copy rising from below, and draws a
+   hairline under it.
+
+   The roll on its own was the whole hover state, and a roll leaves nothing
+   behind: the copy that arrives is identical to the copy that left, so a
+   visitor who lands on a link and holds still sees a header in exactly the
+   state it was already in. The reduced-motion block at the foot of this file
+   collapses every transition to 0.001ms, which meant those visitors got no
+   hover feedback at all — the one group least able to catch a 0.55s movement.
+
+   The rule is the same hairline `.text-link` draws, and unlike the roll it
+   persists for as long as the pointer does. `currentColor` because this header
+   sits over dark heroes and pale sheets alike. The current page stays marked by
+   colour alone, so "where I am" and "what I am about to click" never look the
+   same. */
 .nav-link {
+  position: relative;
   font-size: 0.85rem;
   font-weight: 500;
   letter-spacing: -0.006em;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-io);
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
 }
 
 .nav-link-inner {
@@ -1914,14 +1986,36 @@ em {
   color: #fff;
 }
 
-/* An arch, not a blob — the smallest piece of architecture there is. */
+/* An arch, not a blob — the smallest piece of architecture there is.
+
+   Two things here are load-bearing.
+
+   The ratio is the picture's own. `sundaram-palms.webp` is 2400 x 1623, and
+   the frame used to be 4/5 — so `cover` scaled the render to 1282px wide
+   inside a 693px window and threw away 46% of the villa from the middle,
+   leaving a slab of cladding and one bay of the facade. This is the same
+   mistake the elevation strip made in Phase 1 and it has the same answer: take
+   the ratio from the file, and `cover` has nothing left to crop.
+
+   The radius is on the window rather than on the figure inside it. `Parallax`
+   scales its child by 1.18 so the pan has somewhere to travel, which pushed
+   the arch 62px past each side of its own clipping box and 78px past the top:
+   the curve was cropped away and the plate rendered as a plain rectangle. The
+   shape belongs to the aperture, which never moves. */
 .clay-plate .parallax {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 2400 / 1623;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
 }
 
 .plate-arch {
   height: 100%;
-  border-radius: 50% 50% 0 0 / 42% 42% 0 0;
+}
+
+/* Taking the ratio from the picture makes the plate shorter than the three
+   principles beside it. Centred, the clay left over reads as air around a
+   drawing; top-aligned it read as a column that had run out. */
+.clay-plate {
+  align-self: center;
 }
 
 .clay-plate .frame-caption {
@@ -3821,6 +3915,329 @@ em {
 }
 
 /* ==========================================================================
+   TESTIMONY — the reviews
+
+   Everywhere else on the site SLN is the one speaking. Here they are not, so
+   the section is drawn to look untouched: warm paper, no photography, no colour
+   field, nothing moving behind the words. Each review is filed like a statement
+   in the drawing set — reference number, rule, the text, the attribution — and
+   the only ornament is the quotation marks, which are drawn by the layout so
+   the text node stays exactly what was published.
+   ========================================================================== */
+
+.voices-section {
+  background: var(--paper-warm);
+}
+
+.voices-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(24px, 4vw, 70px);
+  flex-wrap: wrap;
+}
+
+.voices-title {
+  margin-top: clamp(16px, 2.2vw, 28px);
+  font-size: var(--t-section);
+  line-height: 0.95;
+}
+
+.voices-title em {
+  color: var(--clay);
+}
+
+/* Development only — see `NothingToShowYet`. Deliberately plain: it is a note
+   to whoever is building the site, not a piece of the design. */
+.voices-empty {
+  background: var(--paper-warm);
+  border-block: 1px dashed var(--line-strong);
+}
+
+.voices-empty-note {
+  max-width: 60ch;
+  margin-top: 14px;
+}
+
+.voices-empty-note code {
+  font-family: var(--font-sans), monospace;
+  font-size: 0.85em;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  padding: 2px 6px;
+}
+
+.voices-lede {
+  max-width: 44ch;
+  margin-top: clamp(16px, 2vw, 24px);
+  color: var(--muted-fg);
+}
+
+.voices-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-left: clamp(18px, 2.4vw, 30px);
+  border-left: 1px solid var(--line-strong);
+}
+
+.voices-score-value {
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+/* Four shared rows — reference and rating, the quote, the rule, the
+   attribution — which every card in the row subscribes to as a subgrid. That
+   is what makes the hairlines and the names align straight across reviews of
+   completely different lengths; a card laid out on its own puts its rule
+   wherever its own attribution happens to start, and three of those read as a
+   row that did not quite line up rather than as a set of statements filed
+   together. The quote row takes the slack, so the foot of every card is the
+   same line.
+
+   The spacing between the parts of a card is set as margins on the parts
+   themselves, not as this grid's `row-gap`: the cards take their rows from
+   here, so a row gap large enough to separate two rows of cards would also
+   push a card's own quote away from its rule. */
+.voices-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto 1fr auto auto;
+  gap: clamp(26px, 3.4vw, 54px);
+  margin-top: clamp(40px, 5vw, 76px);
+  padding: 0;
+  list-style: none;
+}
+
+.voices-grid > li,
+.voice {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+}
+
+.voices-grid > li {
+  padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.voice {
+  margin: 0;
+}
+
+.voice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.voice-index {
+  margin: 0;
+}
+.voice-quote {
+  margin: 0 0 16px;
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.1rem, 1.55vw, 1.45rem);
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
+.voice-quote::before {
+  content: "\201C";
+}
+
+.voice-quote::after {
+  content: "\201D";
+}
+
+.voice > .rule {
+  width: 100%;
+  align-self: start;
+  margin-bottom: 14px;
+}
+
+.voice-by {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.voice-author {
+  font-weight: 500;
+}
+
+.voice-role {
+  color: var(--muted-fg);
+}
+
+/* The attribution link is set at label size, and the shared `Arrow` is drawn at
+   22px — three times the cap height next to it. Left alone it broke onto a line
+   of its own under the words, which read as a second, empty row in the card. */
+.voice-source a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+  transition: color 0.35s, border-color 0.35s;
+}
+
+.voice-source .arrow {
+  width: 11px;
+  height: 11px;
+}
+
+.voice-source a:hover {
+  color: var(--accent-fg);
+  border-color: var(--accent-fg);
+}
+
+.voice-stars {
+  margin: 0;
+}
+
+.voice-stars-row {
+  display: inline-flex;
+  gap: 3px;
+  color: var(--accent-fg);
+}
+
+/* A star that was not given is still drawn, faintly: five marks with two lit
+   reads as a rating, three marks alone reads as a design. */
+.voice-stars-row svg[data-on="false"] {
+  opacity: 0.2;
+}
+
+/* ==========================================================================
+   ENQUIRE — the closing frame, with the form in it
+
+   The same dusk photograph the page used to close on, with the form set on a
+   sheet over it. Everything outside the sheet is light on a graded photograph;
+   everything inside it is ink on paper, so the panel resets the neutral and
+   accent scales rather than inheriting the dark section's.
+   ========================================================================== */
+
+.enquire {
+  position: relative;
+  padding-block: clamp(70px, 9vw, 130px);
+  background: var(--dusk);
+  color: #fff;
+  overflow: hidden;
+}
+
+.enquire-media {
+  position: absolute;
+  inset: 0;
+}
+
+/* Held above centre for the same reason the CTA was: the parapet stays in the
+   band and the street survives at the foot. */
+.enquire-media img {
+  object-fit: cover;
+  object-position: 50% 28%;
+}
+
+.enquire-grade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(8, 11, 16, 0.92), rgba(8, 11, 16, 0.42) 70%),
+    linear-gradient(to right, rgba(8, 11, 16, 0.8), rgba(8, 11, 16, 0.34) 54%, rgba(8, 11, 16, 0.2) 76%);
+}
+
+.enquire-inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: clamp(34px, 5vw, 96px);
+  align-items: start;
+}
+
+.enquire-title {
+  margin-top: clamp(16px, 2.2vw, 28px);
+  font-size: var(--t-section);
+  line-height: 0.94;
+}
+
+.enquire-title em {
+  color: var(--amber-lt);
+}
+
+.enquire-lede {
+  max-width: 36ch;
+  margin-top: clamp(16px, 2vw, 26px);
+  color: color-mix(in srgb, #fff 84%, transparent);
+}
+
+.enquire-direct {
+  display: grid;
+  gap: clamp(18px, 2.4vw, 30px);
+  margin-top: clamp(28px, 3.6vw, 48px);
+  padding-top: clamp(22px, 2.6vw, 32px);
+  border-top: 1px solid var(--line-light);
+}
+
+.enquire-direct > div > .label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.enquire-link {
+  display: inline-block;
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.25rem, 2vw, 1.8rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  border-bottom: 1px solid var(--line-light);
+  transition: color 0.35s, border-color 0.35s;
+}
+
+.enquire-link:hover {
+  color: var(--amber-lt);
+  border-color: var(--amber-lt);
+}
+
+.enquire-address {
+  max-width: 34ch;
+  margin-bottom: 10px;
+  color: color-mix(in srgb, #fff 74%, transparent);
+}
+
+/* The sheet. Ink on paper inside it, whatever the section around it is
+   painted in. */
+.enquire-panel {
+  color: var(--ink);
+  --muted-fg: var(--stone);
+  --accent-fg: var(--amber-deep);
+}
+
+.enquire-panel .enquiry-form {
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  box-shadow: 0 34px 90px rgba(8, 11, 16, 0.42);
+}
+
+/* Screen-reader-only text. Used where a picture stands in for a value — the
+   star row — so the value itself is still announced. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
    RESPONSIVE — new sections
    ========================================================================== */
 
@@ -3837,6 +4254,22 @@ em {
 
   .amenity-plate[data-side="right"] > figure {
     order: 0;
+  }
+
+  /* The copy stops being a column beside the form and becomes the run-up to
+     it. The direct contact routes spread into a row so they do not push the
+     form a screen and a half down the page. */
+  .enquire-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .enquire-direct {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    align-items: start;
+  }
+
+  .voices-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -3860,6 +4293,26 @@ em {
   /* Drag needs the horizontal axis; the page keeps the vertical one. */
   .immersive {
     touch-action: pan-y;
+  }
+
+  .voices-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The score is a second heading beside the first on a wide screen; on a
+     phone it is a line under it, so the rule that separated them becomes a
+     rule above it. */
+  .voices-score {
+    padding: clamp(16px, 4vw, 22px) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line-strong);
+    align-self: stretch;
+  }
+
+  .enquire-panel .enquiry-form {
+    /* A shadow this large reads as a smudge once the sheet is the full width
+       of a phone screen, and it costs a paint on every scroll. */
+    box-shadow: 0 18px 44px rgba(8, 11, 16, 0.32);
   }
 }
 

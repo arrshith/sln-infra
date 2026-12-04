@@ -1,4 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
+import { join } from "node:path";
+
+/**
+ * Where the admin tests keep their users and sessions. Shared with
+ * `tests/admin.spec.ts`, which seeds it: the server reads the file on every
+ * request, so a user written here is visible to the running app.
+ */
+export const adminTestDataFile = join(
+  process.cwd(),
+  ".admin-data",
+  "playwright.json",
+);
 
 export default defineConfig({
   testDir: "./tests",
@@ -43,6 +55,17 @@ export default defineConfig({
       url: "http://localhost:3100",
       reuseExistingServer: !process.env.CI,
       timeout: 60000,
+      env: {
+        // The admin's file store refuses to run in production without this, by
+        // design. The suite runs a production build, so it has to opt in — into
+        // a throwaway file, never the one a developer has been using.
+        ADMIN_ALLOW_FILE_STORE: "1",
+        ADMIN_DATA_FILE: adminTestDataFile,
+        // The suite drives a production build over http. WebKit drops Secure
+        // cookies on http even at localhost, so without this the admin tests
+        // would only ever pass in Chromium and Firefox — see session.ts.
+        ADMIN_INSECURE_COOKIES: "1",
+      },
     },
     {
       command: "npm run start -- --port 3101",

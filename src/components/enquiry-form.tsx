@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { company, projects } from "@/lib/content";
 import { validateEnquiry } from "@/lib/enquiry";
 import { track, trackOnce, type LeadFormId } from "@/lib/analytics";
@@ -15,6 +15,15 @@ import { Arrow } from "./ui";
  * what the dashboard will group by. The channel-partner variant adds the firm
  * name and changes the copy; everything else about it is identical, because a
  * second form implementation is a second set of validation bugs.
+ *
+ * `deliveryEnabled` may be left out, and on a prerendered page it should be.
+ * The pages that pass it are rendered per request (`force-dynamic`) and so read
+ * the webhook configuration at the moment someone asks for the page. The
+ * homepage and the project pages are prerendered, where the same check would be
+ * frozen at build time and could be wrong for the whole life of the
+ * deployment. Omitted, the form asks the route instead: `/api/enquiry` answers
+ * 503 when no receiver is configured, which is the same answer, established at
+ * the only moment it is actually true.
  */
 export function EnquiryForm({
   initialProject,
@@ -25,7 +34,8 @@ export function EnquiryForm({
 }: {
   initialProject: string;
   visit: boolean;
-  deliveryEnabled: boolean;
+  /** Known ahead of time on dynamic pages; determined per submission when omitted. */
+  deliveryEnabled?: boolean;
   source?: LeadFormId;
   variant?: "customer" | "channel_partner";
 }) {
@@ -37,9 +47,51 @@ export function EnquiryForm({
   const [draft, setDraft] = useState("");
   const feedback = useRef<HTMLDivElement>(null);
 
-  function showFeedback() {
-    requestAnimationFrame(() => feedback.current?.focus());
+  /**
+   * Put a keyboard or screen-reader user at the outcome rather than leaving
+   * them where the submit button used to be — on the homepage and the project
+   * pages the panel is a long way down a long document, and `role="status"`
+   * alone announces the result without taking anyone to it.
+   *
+   * This has to be an effect on `state`. It was a `requestAnimationFrame`
+   * scheduled from inside the submit handler, which runs before React has
+   * committed the state change: the panel did not exist yet, `feedback.current`
+   * was still null, and focus silently stayed on the body.
+   */
+  useEffect(() => {
+    if (state === "draft" || state === "sent" || state === "error")
+      feedback.current?.focus();
+  }, [state]);
+
+  /**
+   * The email SLN would have received, handed back to the visitor to send
+   * themselves. Used both when we already know no receiver is configured and
+   * when the route tells us so mid-submission.
+   */
+  function prepareDraft(data: {
+    name: string;
+    phone: string;
+    email: string;
+    project: string;
+    message: string;
+  }) {
+    const project =
+      projects.find((p) => p.slug === data.project)?.name ||
+      "Help me find a home";
+    const subject = `${visit ? "Site visit" : "Enquiry"} — ${project}`;
+    const body = `Hello SLN Infra,\n\n${visit ? "I would like to arrange a site visit." : "I would like to know more about your homes."}\n\nName: ${data.name}\nPhone: ${data.phone}\nEmail: ${data.email}\nProject: ${project}\n\n${data.message}\n\nI agree to being contacted about this enquiry.`;
+    setDraft(
+      `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    );
+    setState("draft");
+    track({
+      event: "lead_submit",
+      form: source,
+      project: data.project || undefined,
+      outcome: "draft",
+    });
   }
+
   async function submit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -52,22 +104,11 @@ export function EnquiryForm({
       setError(result.error);
       setState("error");
       track({ event: "lead_submit", form: source, outcome: "error" });
-      showFeedback();
       return;
     }
     setState("loading");
-    if (!deliveryEnabled) {
-      const data = result.data;
-      const project =
-        projects.find((p) => p.slug === data.project)?.name ||
-        "Help me find a home";
-      const subject = `${visit ? "Site visit" : "Enquiry"} — ${project}`;
-      const body = `Hello SLN Infra,\n\n${visit ? "I would like to arrange a site visit." : "I would like to know more about your homes."}\n\nName: ${data.name}\nPhone: ${data.phone}\nEmail: ${data.email}\nProject: ${project}\n\n${data.message}\n\nI agree to being contacted about this enquiry.`;
-      setDraft(
-        `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
-      );
-      setState("draft");
-      showFeedback();
+    if (deliveryEnabled === false) {
+      prepareDraft(result.data);
       return;
     }
     try {
@@ -77,6 +118,13 @@ export function EnquiryForm({
         body: JSON.stringify({ ...result.data, source }),
         signal: AbortSignal.timeout(12000),
       });
+      // 503 is the route's answer for "no receiver is configured here", which
+      // is not a failure — it is the email-draft path, discovered a moment
+      // later than the pages that can check the environment themselves.
+      if (response.status === 503) {
+        prepareDraft(result.data);
+        return;
+      }
       if (!response.ok) throw new Error("delivery");
       setState("sent");
       track({
@@ -92,7 +140,6 @@ export function EnquiryForm({
       );
       setState("error");
     }
-    showFeedback();
   }
 
   return (
@@ -122,9 +169,9 @@ export function EnquiryForm({
         {partner
           ? "Tell us about your firm and the buyers you work with. "
           : "Tell us a little about what you’re looking for. "}
-        {deliveryEnabled
-          ? "Our team will help with the next step."
-          : "We’ll prepare an enquiry for you to send through your email app."}
+        {deliveryEnabled === false
+          ? "We’ll prepare an enquiry for you to send through your email app."
+          : "Our team will help with the next step."}
       </p>
       <fieldset className="form-fields" disabled={state === "loading"}>
         <div className="form-grid">
@@ -232,20 +279,29 @@ export function EnquiryForm({
         disabled={state === "loading" || state === "sent"}
         aria-busy={state === "loading"}
       >
-        {state === "loading"
-          ? "Sending enquiry…"
-          : state === "sent"
-            ? "Enquiry received"
-            : deliveryEnabled
-              ? "Send your enquiry"
-              : "Prepare your enquiry"}
+        {/* The label has to be an element, not a bare text node: the button's
+            hover fill is a positioned `::before`, and only an element can be
+            lifted above it. Unwrapped, the label vanishes under the fill on
+            hover. */}
+        <span>
+          {state === "loading"
+            ? "Sending enquiry…"
+            : state === "sent"
+              ? "Enquiry received"
+              : deliveryEnabled === false
+                ? "Prepare your enquiry"
+                : "Send your enquiry"}
+        </span>
         <Arrow diagonal />
       </button>
+      {/* The phone number is offered here whatever the delivery mode: the
+          moment someone has finished filling in a form is exactly when they
+          may decide they would rather just call. */}
       <p className="form-help">
-        {deliveryEnabled
-          ? "Your details are used to respond to your enquiry."
-          : "Nothing is sent until you open and send the email. Prefer to talk?"}{" "}
-        {!deliveryEnabled && <a href={company.phoneHref}>{company.phone}</a>}
+        {deliveryEnabled === false
+          ? "Nothing is sent until you open and send the email. Prefer to talk?"
+          : "Your details are used to respond to your enquiry. Prefer to talk?"}{" "}
+        <a href={company.phoneHref}>{company.phone}</a>
       </p>
       {state === "error" && (
         <div

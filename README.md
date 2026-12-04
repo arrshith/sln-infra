@@ -31,8 +31,10 @@ paper and stone from the facades, amber from the lit windows at dusk, deep clay
 from the Sundaram Palms cladding, and near-black from the night aerial.
 
 The homepage is a sequence of visual worlds rather than a stack of components —
-dusk, paper, street, ink, night, clay, dusk — and no two consecutive sections
-share a background, a layout or a way of moving.
+dusk, paper, street, ink, night, clay, testimony, dusk — and no two consecutive
+sections share a background, a layout or a way of moving. It closes on the
+enquiry form itself rather than on a link to one, with the reviews immediately
+before it.
 
 - `src/app/globals.css`: tokens, type system, layout, every section.
 - `src/lib/motion.ts`: the shared easing, duration, stagger and breakpoint
@@ -63,6 +65,21 @@ Rules the code follows:
   scroll sequence; content renders in its finished state and nothing is lost.
 - `.reveal-text` is only hidden inside `@media (scripting: enabled)`, so the
   served HTML is readable without JavaScript.
+- **Anything ScrollTrigger pins sits inside a `PinHost`, never at the root of a
+  component.** `pin` wraps its element in a `div.pin-spacer` and moves it
+  inside; if that element is a component's outermost node it is also one React
+  removes on unmount, and `removeChild` then throws `NotFoundError: The node to
+  be removed is not a child of this node`, killing every client-side navigation
+  away from the page. `src/components/motion/pin-host.tsx` is the one-line
+  wrapper that keeps React's node and GSAP's node different; two tests enforce
+  it, one structural and one that navigates.
+- Anything that depends on scripting is switched in the cascade, never with a
+  `<noscript>` element. With scripting enabled the parser reduces that element's
+  contents to raw text while React still holds the elements it rendered, so
+  unmounting a page that contains one breaks the next client-side navigation
+  with a `removeChild` NotFoundError. Without JavaScript the enquiry form is
+  hidden by `@media (scripting: none)` and a `.no-script` line gives the phone
+  number and email address instead.
 
 ## WebGL
 
@@ -82,6 +99,10 @@ it is the section.
 ## Content and source material
 
 - `src/lib/content.ts`: project facts, company details and shared copy.
+- `src/lib/testimonials.ts`: what the homepage testimonials resolve to, and the
+  curated fallback list.
+- `src/lib/google-reviews.ts`: the live feed from SLN's Google Business
+  profile. Server-side only.
 - `src/app/globals.css`: design tokens, layouts and motion.
 - `public/images`: optimized original assets.
 - `public/fonts`: local WOFF2 fonts and licenses.
@@ -95,7 +116,21 @@ The requested `.in` domain contains only an under-construction page. The `.com` 
 
 ## Enquiries
 
+One form, `src/components/enquiry-form.tsx`, is used everywhere an enquiry is
+made: the contact page, the channel-partner page, and — through
+`src/components/enquiry-section.tsx` — the closing frame of the homepage and of
+every project page. Only `source` differs, so a lead can be filed by where it
+was raised. A project page arrives at the form with its own community selected
+and the message written as a visit request.
+
 Without credentials, the form validates input and prepares a real email draft to SLN Infra. It clearly states that the enquiry has **not** been sent and requires the visitor to open and send it from their email application. Phone and email links remain available.
+
+How the form knows which of those two it is doing depends on the page. The
+contact and channel-partner pages render per request and pass `deliveryEnabled`
+after checking the environment. The homepage and project pages are prerendered,
+where that check would be frozen at build time, so they omit the prop and the
+form asks the route instead: `/api/enquiry` answers 503 when no receiver is
+configured, which the form treats as the email-draft path.
 
 To enable direct submission, set both server-only variables:
 
@@ -124,10 +159,42 @@ The project may be empty. The receiver must durably store the enquiry before ret
 
 The route enforces same-origin requests, JSON content type, a 16 KiB size cap, field validation, project allowlisting, consent and a honeypot. Configure edge rate limiting for `/api/enquiry` and retention/access controls in the receiving service when enabling delivery. Reverse proxies must preserve the public host and scheme. Network failures can make delivery ambiguous; check the receiving service before retrying where necessary.
 
+## Testimonials
+
+The homepage reviews come from SLN's own Google Business profile. Set both, for
+the build:
+
+```dotenv
+GOOGLE_PLACES_API_KEY=your-key   # Places API (New) enabled, key restricted
+GOOGLE_PLACE_ID=ChIJ...          # SLN Infra's place
+```
+
+Neither has a `NEXT_PUBLIC_` prefix, so the key is never inlined into the
+browser bundle; `src/lib/google-reviews.ts` is imported only by a server
+component. Google returns at most five reviews; the section shows the three most
+recent. The response is cached for a day — Google's Places policy permits up to
+thirty — so the homepage stays prerendered and a new review appears within a
+day of being written.
+
+Nothing is edited on the way through. The reviewer's own words are used in
+preference to Google's translation of them, the review is attributed by name,
+and it links back to the review on Google so a visitor can check it. Reviews
+without text, or without an author, are dropped rather than shown as anonymous
+quotes. That is both the honest reading and what Google's policy requires.
+
+Without the two variables — or if the API fails — the curated list in
+`src/lib/testimonials.ts` is used instead; with that empty too, the section
+renders nothing at all rather than an empty panel. To curate by hand, paste each
+review into that array exactly as published, with `published: true`.
+
+To find the place id, search for the business with the Places API, or use
+Google's Place ID finder. Restrict the key to the Places API and to your
+deployment's servers.
+
 ## Deployment
 
 1. Deploy to a Node.js host that supports Next.js, or a compatible managed platform.
-2. Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin before building. Optionally set the enquiry webhook credentials.
+2. Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin before building. Optionally set the enquiry webhook credentials and the Google reviews key and place id.
 3. Build with `npm ci` and `npm run build`; serve with `npm start`. `PORT` is supported. Use an HTTPS reverse proxy for self-managed hosting.
 4. Verify domain ownership and TLS: the current `.in` site has a certificate mismatch. Review the content gaps and company legal copy described in discovery.
 5. If direct delivery is enabled, perform an authorized test against the actual receiver. Automated checks use mocks and never send business enquiries.
