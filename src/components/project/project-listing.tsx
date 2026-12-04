@@ -12,8 +12,7 @@ import { projects, type Project, type ProjectStage } from "@/lib/content";
  * browsing, not navigating to a different subject.
  *
  * Stage counts are shown next to each tab so the state of the portfolio is
- * legible before you click. A stage SLN has not yet assigned reads "—" rather
- * than "0", which would imply they have nothing under way.
+ * legible before you click.
  */
 const CITIES = ["All cities", "Bengaluru", "Hyderabad"] as const;
 
@@ -30,9 +29,10 @@ export function ProjectListing({
     (project) => city === "All cities" || project.city === city,
   );
 
-  const stagedCount = (value: ProjectStage) =>
-    projects.filter((project) => project.stage === value).length;
-  const anyStaged = projects.some((project) => project.stage);
+  const countLabel = (value: ProjectStage) =>
+    String(
+      projects.filter((project) => project.stage === value).length,
+    ).padStart(2, "0");
 
   return (
     <>
@@ -48,9 +48,7 @@ export function ProjectListing({
             aria-current={stage === value ? "page" : undefined}
           >
             {STAGE_LABEL[value]}
-            <span>
-              {anyStaged ? String(stagedCount(value)).padStart(2, "0") : "—"}
-            </span>
+            <span>{countLabel(value)}</span>
           </Link>
         ))}
       </nav>
@@ -115,9 +113,8 @@ export function ProjectListing({
 }
 
 /**
- * Nothing to show. Which is a real state worth designing, not an error: either
- * SLN has not yet told us which communities sit at this stage, or the city
- * filter has excluded them all.
+ * Nothing to show: a stage with no communities, or a city filter that has
+ * excluded them all. A real state worth designing, not an error.
  */
 function EmptyStage({
   stage,
@@ -126,8 +123,6 @@ function EmptyStage({
   stage?: ProjectStage;
   city: string;
 }) {
-  const unassigned = stage && !projects.some((project) => project.stage);
-
   return (
     <div className="stage-empty">
       <p className="label muted">
@@ -135,11 +130,9 @@ function EmptyStage({
         <span className="label-sep">/</span> Nothing listed
       </p>
       <p className="stage-empty-line">
-        {unassigned
-          ? "We are confirming which communities sit at this stage. In the meantime, the full portfolio is here."
-          : city !== "All cities"
-            ? `No communities at this stage in ${city} right now.`
-            : "No communities at this stage right now."}
+        {city !== "All cities"
+          ? `No communities at this stage in ${city} right now.`
+          : "No communities at this stage right now."}
       </p>
       <Link href="/projects" className="text-link">
         View all projects <Arrow />

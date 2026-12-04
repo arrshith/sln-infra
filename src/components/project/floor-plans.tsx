@@ -27,12 +27,17 @@ export function FloorPlans({
   const withPlans = configurations.filter((config) => config.floorPlan);
   const [activeId, setActiveId] = useState(withPlans[0]?.id);
   const dialog = useRef<HTMLDialogElement>(null);
+  const plate = useRef<HTMLElement>(null);
   const [actualSize, setActualSize] = useState(false);
 
   const active =
     withPlans.find((config) => config.id === activeId) ?? withPlans[0];
   if (!active?.floorPlan) return null;
   const plan = active.floorPlan;
+  // Several plans can share a label ("4 BHK"); facing and plot tell them apart.
+  const name = [active.label, active.facing, active.plotSize]
+    .filter(Boolean)
+    .join(", ");
 
   function close() {
     dialog.current?.close();
@@ -42,29 +47,59 @@ export function FloorPlans({
 
   return (
     <div className="plans">
+      {/* The configurations table is also the switch: a buyer compares the
+          figures and opens a plan in the same place. Areas keep the term the
+          catalogue uses, built-up or super built-up, and never mix the two. */}
       {withPlans.length > 1 && (
         <div
-          className="plans-nav"
+          className="plans-schedule"
           role="group"
           aria-label={`${projectName} configurations`}
         >
+          <div className="plans-row plans-row-head label muted" aria-hidden="true">
+            <span>Home</span>
+            <span>Facing</span>
+            <span>Plot</span>
+            <span>Plot area</span>
+            <span>{areaTerm(withPlans)}</span>
+          </div>
           {withPlans.map((config) => (
             <button
               key={config.id}
-              onClick={() => setActiveId(config.id)}
+              className="plans-row"
+              onClick={() => {
+                setActiveId(config.id);
+                // Below the table on a phone, the plan is a long way down:
+                // bring it to the reader rather than leave them guessing.
+                if (window.matchMedia("(max-width: 1100px)").matches)
+                  plate.current?.scrollIntoView({
+                    block: "start",
+                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                      .matches
+                      ? "auto"
+                      : "smooth",
+                  });
+              }}
               aria-pressed={config.id === active.id}
+              aria-label={`${config.label}, ${[config.facing, config.plotSize, config.plotArea].filter(Boolean).join(", ")}`}
             >
-              {config.label}
+              <span className="plans-row-name">{config.label}</span>
+              <span data-label="Facing">{config.facing}</span>
+              <span data-label="Plot">{config.plotSize}</span>
+              <span data-label="Plot area">{config.plotArea}</span>
+              <span data-label={areaTerm(withPlans)}>
+                {config.builtUpArea ?? config.superBuiltUpArea}
+              </span>
             </button>
           ))}
         </div>
       )}
 
       <div className="plans-body">
-        <figure className="plans-plate">
+        <figure className="plans-plate" ref={plate}>
           <button
             className="plans-open"
-            aria-label={`View ${active.label} floor plan full screen`}
+            aria-label={`View ${name} floor plan full screen`}
             onClick={() => {
               dialog.current?.showModal();
               document.body.style.overflow = "hidden";
@@ -85,6 +120,21 @@ export function FloorPlans({
         <div className="plans-meta">
           <p className="label muted">{active.label}</p>
           <dl>
+            {active.facing && (
+              <div>
+                <dt className="label muted">Facing</dt>
+                <dd>
+                  {active.facing}
+                  {active.plotSize && `, ${active.plotSize}`}
+                </dd>
+              </div>
+            )}
+            {active.superBuiltUpArea && (
+              <div>
+                <dt className="label muted">Super built-up area</dt>
+                <dd>{active.superBuiltUpArea}</dd>
+              </div>
+            )}
             {active.builtUpArea && (
               <div>
                 <dt className="label muted">Built-up area</dt>
@@ -97,10 +147,10 @@ export function FloorPlans({
                 <dd>{active.plotArea}</dd>
               </div>
             )}
-            {active.bedrooms && (
+            {active.plots && (
               <div>
-                <dt className="label muted">Bedrooms</dt>
-                <dd>{active.bedrooms}</dd>
+                <dt className="label muted">Plot numbers</dt>
+                <dd>{active.plots}</dd>
               </div>
             )}
             {active.priceFrom && (
@@ -119,7 +169,7 @@ export function FloorPlans({
               track({
                 event: "floorplan_download",
                 project: projectSlug,
-                configuration: active.label,
+                configuration: name,
               })
             }
           >
@@ -149,13 +199,13 @@ export function FloorPlans({
       <dialog
         ref={dialog}
         className="plan-viewer"
-        aria-label={`${projectName} ${active.label} floor plan`}
+        aria-label={`${projectName} ${name} floor plan`}
         onClose={close}
         onCancel={close}
       >
         <div className="lightbox-top">
           <span>
-            {projectName} · {active.label}
+            {projectName} · {name}
           </span>
           <div className="plan-viewer-tools">
             <button
@@ -185,4 +235,11 @@ export function FloorPlans({
       </dialog>
     </div>
   );
+}
+
+/** The column heading for areas, in the catalogue's own term. */
+function areaTerm(configurations: Configuration[]) {
+  return configurations.some((config) => config.superBuiltUpArea)
+    ? "Super built-up"
+    : "Built-up";
 }

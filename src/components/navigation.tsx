@@ -165,16 +165,23 @@ export function Navigation() {
         <div className="header-inner">
           <Link className="brand" href="/" aria-label="SLN Infra home">
             <Image
-              src="/images/logo.webp"
-              width={42}
-              height={43}
+              className="brand-logo"
+              src="/images/sln-logo.webp"
+              width={60}
+              height={64}
               alt=""
               loading="eager"
               fetchPriority="high"
             />
-            <span className="brand-type">
-              SLN <span className="brand-small">Infra</span>
-            </span>
+            <Image
+              className="brand-logo-light"
+              src="/images/sln-logo-light.webp"
+              width={60}
+              height={64}
+              alt=""
+              loading="eager"
+              fetchPriority="high"
+            />
           </Link>
 
           <nav className="desktop-nav" aria-label="Main navigation">

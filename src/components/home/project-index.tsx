@@ -79,7 +79,7 @@ export function ProjectIndex() {
     <section className="index-section" id="communities" aria-labelledby="index-title">
       <div className="sheet index-head">
         <p className="sheet-index label">
-          <span className="label-num">03</span>
+          <span className="label-num">02</span>
           <span className="label-sep">/</span> Selected communities
         </p>
         <h2 id="index-title" className="index-title">
@@ -123,7 +123,6 @@ export function ProjectIndex() {
               <Link
                 href={`/projects/${project.slug}`}
                 className="index-row"
-                data-cursor="Explore"
                 data-dim={active !== null && active !== i ? "true" : "false"}
                 onPointerEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}

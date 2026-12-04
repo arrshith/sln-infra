@@ -7,6 +7,16 @@ import { setRepository } from "../src/lib/leads/repository";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 
+// The enquiry popup opens 6s into a visit; these tests are about other things.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    // Also runs in sandboxed frames (the blocked map), where storage throws.
+    try {
+      sessionStorage.setItem("sln-enquiry-popup", "1");
+    } catch {}
+  });
+});
+
 const routes = [
   "/",
   "/projects",
@@ -105,7 +115,7 @@ test("gallery supports keyboard browsing and returns focus", async ({
 }) => {
   await page.goto("/projects/nidhi-aura");
   const image = page.getByRole("button", {
-    name: "Enlarge A considered streetscape",
+    name: "Enlarge The streetscape",
   });
   await image.click();
   const gallery = page.getByRole("dialog", {
@@ -113,7 +123,7 @@ test("gallery supports keyboard browsing and returns focus", async ({
   });
   await expect(gallery).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(gallery).toContainText("2 / 2");
+  await expect(gallery).toContainText("2 / 5");
   await page.keyboard.press("Escape");
   await expect(gallery).not.toBeVisible();
   await expect(image).toBeFocused();
@@ -195,6 +205,14 @@ test("server rejects invalid enquiries and reports actual delivery outcomes", as
     website: "",
   };
   expect(validateEnquiry({ ...input, consent: false })).toHaveProperty("error");
+  // Email is optional only in the popup, and must still be valid if given.
+  expect(validateEnquiry({ ...input, email: "" })).toHaveProperty("error");
+  expect(
+    validateEnquiry({ ...input, email: "", source: "popup" }),
+  ).toHaveProperty("data");
+  expect(
+    validateEnquiry({ ...input, email: "nope", source: "popup" }),
+  ).toHaveProperty("error");
   expect(
     validateEnquiry({ ...input, project: "invented-project" }),
   ).toHaveProperty("error");
@@ -279,13 +297,9 @@ test("sitemap, legacy redirects, real images, and missing pages behave correctly
   expect((await request.get("/projects/no-such-project")).status()).toBe(404);
 });
 
-test("stage listings render honestly before SLN assigns stages", async ({
+test("stage listings show exactly the communities at each stage", async ({
   page,
 }) => {
-  // No project carries a stage yet, so each stage route must say that plainly
-  // rather than showing an empty grid or, worse, guessing.
-  const staged = projects.filter((p) => p.stage);
-
   for (const stage of ["completed", "ongoing", "upcoming"] as const) {
     await page.goto(`/projects/${stage}`);
     await expect(page.locator("main h1")).toHaveCount(1);
@@ -304,10 +318,12 @@ test("stage listings render honestly before SLN assigns stages", async ({
     }
   }
 
-  // The counter next to an unassigned stage reads as unknown, not as zero.
+  // Each stage tab counts its communities.
   await page.goto("/projects");
   const ongoing = page.getByRole("link", { name: /Ongoing/ });
-  await expect(ongoing).toContainText(staged.length ? /\d/ : "—");
+  await expect(ongoing).toContainText(
+    String(projects.filter((p) => p.stage === "ongoing").length).padStart(2, "0"),
+  );
   await expect(page.locator(".projects-grid article")).toHaveCount(
     projects.length,
   );
@@ -349,27 +365,63 @@ test("EMI calculator computes a correct reducing-balance instalment", async ({
 test("a project page shows only the sections it has data for", async ({
   page,
 }) => {
-  await page.goto("/projects/nidhi-aura");
+  // Nidhi Palms has its full catalogue on the site; Vogue has none of it yet.
+  // Every catalogue section must appear on the first and be absent, not
+  // empty, on the second, and the numbering must stay contiguous on both.
+  const catalogue = [
+    "#highlights",
+    "#villa",
+    "#plans",
+    "#masterplan",
+    "#specifications",
+    "#connectivity",
+    "#rera",
+  ];
+  for (const [slug, present] of [
+    ["nidhi-palms", true],
+    ["vogue", false],
+  ] as const) {
+    await page.goto(`/projects/${slug}`);
+    for (const id of catalogue)
+      await expect(page.locator(id), `${slug} ${id}`).toHaveCount(
+        present ? 1 : 0,
+      );
 
-  // Nidhi Aura has a gallery, a master plan and a RERA registration, but no
-  // floor plans or connectivity data — so those sections must be absent
-  // rather than present and empty.
-  await expect(page.locator("#gallery")).toBeVisible();
-  await expect(page.locator("#masterplan")).toBeVisible();
-  await expect(page.locator("#rera")).toHaveCount(1);
-  await expect(page.locator("#plans")).toHaveCount(0);
-  await expect(page.locator("#connectivity")).toHaveCount(0);
+    const numbers = await page
+      .locator(".project-subnav nav a")
+      .evaluateAll((links) => links.length);
+    const printed = await page
+      .locator("section .label-num")
+      .evaluateAll((els) => els.map((el) => el.textContent?.trim()));
+    expect(printed.slice(0, numbers)).toEqual(
+      Array.from({ length: numbers }, (_, i) => String(i + 1).padStart(2, "0")),
+    );
+  }
+});
 
-  // Section numbering stays contiguous despite the gaps.
-  const numbers = await page
-    .locator(".project-subnav nav a")
-    .evaluateAll((links) => links.length);
-  const printed = await page
-    .locator("section .label-num")
-    .evaluateAll((els) => els.map((el) => el.textContent?.trim()));
-  expect(printed.slice(0, numbers)).toEqual(
-    Array.from({ length: numbers }, (_, i) => String(i + 1).padStart(2, "0")),
-  );
+test("catalogue configurations switch plans, and every catalogue file serves", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/projects/nidhi-aura#plans");
+  await page
+    .getByRole("button", { name: /^4 BHK Standard, West facing/ })
+    .click();
+  const meta = page.locator(".plans-meta");
+  await expect(meta).toContainText("2,887 sq. ft.");
+  await expect(meta).toContainText("26 to 36, 58 to 62 & 64 to 72");
+
+  for (const slug of ["nidhi-palms", "nidhi-aura"]) {
+    const project = projects.find((p) => p.slug === slug)!;
+    const files = [
+      ...(project.configurations ?? []).map((c) => c.floorPlan!.src),
+      ...project.galleries.flatMap((g) => g.items.map((i) => i.src)),
+      project.masterPlan!.src,
+      project.rera!.certificate!.href,
+    ];
+    for (const file of files)
+      expect((await request.get(file)).status(), file).toBe(200);
+  }
 });
 
 /**
@@ -777,5 +829,38 @@ test.describe("footer closing sequence", () => {
         .first()
         .evaluate((el) => getComputedStyle(el).opacity),
     ).toBe("1");
+  });
+});
+
+/**
+ * The homepage hero pins itself on desktop, which wraps it in GSAP's
+ * pin-spacer. If the pin is still in place when React removes the hero on
+ * navigation, React's removeChild throws and the next page never renders.
+ * The rest of the suite runs with reduced motion, where nothing pins, so this
+ * test turns motion on deliberately.
+ */
+test.describe("client navigation with motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("leaving the pinned homepage hero renders the next page", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      try {
+        sessionStorage.setItem("sln-enquiry-popup", "1");
+      } catch {}
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    for (const target of ["/projects", "/about"]) {
+      await page.goto("/", { waitUntil: "load" });
+      await page.waitForTimeout(800);
+      await page.locator(`.desktop-nav a[href="${target}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`${target}$`));
+      await expect(page.locator("main h1")).toBeVisible();
+    }
+    expect(errors).toEqual([]);
   });
 });

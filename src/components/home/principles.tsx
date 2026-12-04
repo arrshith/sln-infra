@@ -9,10 +9,11 @@ import { ImageReveal, Parallax, Reveal } from "@/components/motion/primitives";
 import { MQ, registerGsap } from "@/lib/motion";
 
 /**
- * The one section painted in colour. Clay is taken straight from the stone
- * cladding in the Sundaram Palms visualisation that sits beside it, and the
- * plate is cut as an arch — the smallest piece of architecture there is. Three
- * ideas, three rules, nothing else competing for attention.
+ * The light break between two dark sections, on warm paper. Clay — taken
+ * straight from the stone cladding in the Sundaram Palms visualisation that
+ * sits beside it — is the accent rather than the ground, and the
+ * plate is cut as an arch — a doorway, the smallest piece of architecture there
+ * is. Three ideas, three rules, nothing else competing for attention.
  *
  * The arch is wide rather than tall, and that is the render's doing rather than
  * a preference: `sundaram-palms.webp` is landscape, and the portrait opening
@@ -77,7 +78,7 @@ export function Principles() {
       <div className="sheet clay-grid">
         <div className="clay-copy">
           <p className="sheet-index label">
-            <span className="label-num">05</span>
+            <span className="label-num">04</span>
             <span className="label-sep">/</span> What we build in
           </p>
           <RevealText as="h2" mode="lines" className="clay-title" id="clay-title">

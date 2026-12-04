@@ -2,7 +2,7 @@
 
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Arrow } from "@/components/ui";
 import { Magnetic } from "@/components/motion/primitives";
 import {
@@ -28,7 +28,13 @@ import { PinHost } from "@/components/motion/pin-host";
 export function Hero() {
   const root = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  // A layout effect, not a passive one. The desktop exit pins this section,
+  // and pinning wraps it in GSAP's pin-spacer. On navigation React removes the
+  // section during commit, before passive cleanups run, so with useEffect the
+  // spacer was still in place and React's removeChild threw ("the node to be
+  // removed is not a child of this node"). Layout cleanups run first, so the
+  // pin is reverted and the section is back where React left it.
+  useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
     const { gsap, ScrollTrigger } = registerGsap();
@@ -313,7 +319,6 @@ export function Hero() {
           <Link
             href="/projects/nidhi-palms"
             className="hero-focus"
-            data-cursor="View"
           >
             <span className="hero-focus-meta label">
               In focus <span className="label-sep">/</span> Bengaluru

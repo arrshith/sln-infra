@@ -50,7 +50,7 @@ GSAP is the animation engine; Lenis drives the scroll and feeds ScrollTrigger.
   `Magnetic`, `Counter`.
 - `src/components/motion/smooth-scroll.tsx`: Lenis, synchronised with GSAP's
   ticker and ScrollTrigger.
-- `src/components/cursor.tsx`, `src/components/page-transition.tsx`.
+- `src/components/page-transition.tsx`: the shutter between routes.
 
 Rules the code follows:
 
@@ -61,7 +61,7 @@ Rules the code follows:
   start values as soon as it is built and would freeze the entrance. Scrubbed
   timelines animate *containers* of animated elements.
 - Anything already on screen at load does not animate in.
-- `prefers-reduced-motion: reduce` disables Lenis, the cursor, the pins and every
+- `prefers-reduced-motion: reduce` disables Lenis, the pins and every
   scroll sequence; content renders in its finished state and nothing is lost.
 - `.reveal-text` is only hidden inside `@media (scripting: enabled)`, so the
   served HTML is readable without JavaScript.
@@ -110,7 +110,7 @@ it is the section.
 - `docs/assets.json`: original URL for each retained image.
 - `docs/validation.md`: browser coverage, measured Lighthouse scores and launch limitations.
 
-Routes: `/`, `/projects`, `/projects/[slug]`, `/about`, `/contact`, `/privacy`, `/disclaimer`. Legacy about/contact/project URLs redirect to the corresponding pages.
+Routes: `/`, `/projects`, `/projects/completed|ongoing|upcoming`, `/projects/[slug]`, `/about`, `/contact`, `/channel-partners`, `/blog`, `/blog/[slug]`, `/careers`, `/careers/[slug]`, `/privacy`, `/disclaimer`. Blog and careers render from `src/lib/blog.ts` and `src/lib/careers.ts`, which are empty until SLN supplies content. Legacy about/contact/project URLs redirect to the corresponding pages.
 
 The requested `.in` domain contains only an under-construction page. The `.com` site named in the brief supplied the business content. New canonicals default to `.in`; configure the actual production domain before building.
 
@@ -151,11 +151,18 @@ The receiver gets JSON using `Authorization: Bearer <secret>`:
   "consent": true,
   "website": "",
   "receivedAt": "ISO timestamp",
-  "source": "sln-infra-website"
+  "source": "sln-infra-website",
+  "lead": {
+    "id": "uuid",
+    "formSource": "popup",
+    "project": "nidhi-aura",
+    "duplicate": false,
+    "persisted": false
+  }
 }
 ```
 
-The project may be empty. The receiver must durably store the enquiry before returning 2xx. Failures preserve the form's input and display an error with direct contact options. The route logs no personal data, rejects redirects and times out after 8 seconds. Use HTTPS in production.
+The project may be empty. The email may also be empty: the popup form makes it optional, so the receiver must not require it. Channel-partner enquiries add `company`. The receiver must durably store the enquiry before returning 2xx. Failures preserve the form's input and display an error with direct contact options. The route logs no personal data, rejects redirects and times out after 8 seconds. Use HTTPS in production.
 
 The route enforces same-origin requests, JSON content type, a 16 KiB size cap, field validation, project allowlisting, consent and a honeypot. Configure edge rate limiting for `/api/enquiry` and retention/access controls in the receiving service when enabling delivery. Reverse proxies must preserve the public host and scheme. Network failures can make delivery ambiguous; check the receiving service before retrying where necessary.
 
@@ -194,7 +201,7 @@ deployment's servers.
 ## Deployment
 
 1. Deploy to a Node.js host that supports Next.js, or a compatible managed platform.
-2. Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin before building. Optionally set the enquiry webhook credentials and the Google reviews key and place id.
+2. Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin before building. Optionally set the enquiry webhook credentials, the Google reviews key and place id, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_GTM_ID` and `LEAD_DUPLICATE_RULE` (see `docs/validation.md`). `NEXT_PUBLIC_*` values are inlined at build time.
 3. Build with `npm ci` and `npm run build`; serve with `npm start`. `PORT` is supported. Use an HTTPS reverse proxy for self-managed hosting.
 4. Verify domain ownership and TLS: the current `.in` site has a certificate mismatch. Review the content gaps and company legal copy described in discovery.
 5. If direct delivery is enabled, perform an authorized test against the actual receiver. Automated checks use mocks and never send business enquiries.
@@ -210,7 +217,7 @@ npm run build
 npm test
 ```
 
-Tests start production servers on ports 3100 and 3101. The second uses an invalid test-only webhook URL; browser tests intercept delivery and send nothing externally. They cover all 12 content routes at 1440, 1280, 1024, 768, 390 and 375 pixels, filtering, project intent, keyboard menus and gallery, enquiry states, server validation, delivery outcomes, SEO, assets, redirects and automated WCAG A/AA checks. Leave delivery credentials unset for the browser fallback tests. Server delivery tests mock the receiver.
+Tests start production servers on ports 3100 and 3101. The second uses an invalid test-only webhook URL; browser tests intercept delivery and send nothing externally. They cover all 17 content routes at 1440, 1280, 1024, 768, 390 and 375 pixels, filtering, project intent, keyboard menus and gallery, enquiry states, server validation, delivery outcomes, SEO, assets, redirects and automated WCAG A/AA checks. Leave delivery credentials unset for the browser fallback tests. Server delivery tests mock the receiver.
 
 Optional tests using installed Chrome or Edge:
 

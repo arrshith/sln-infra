@@ -73,12 +73,17 @@ export function Gallery({
         </div>
       )}
 
+      <p className="gallery-note label muted">
+        {category.note ?? "Architectural visualisations"}
+      </p>
+
       <div className="gallery-grid">
         {images.map((image, i) => (
           <figure
             key={image.src}
-            // A wide picture takes the full measure; taller ones pair up.
-            data-span={image.width / image.height > 1.9 ? "full" : "half"}
+            // A wide picture takes the full measure, landscape ones pair up,
+            // and portrait photographs run three to a row.
+            data-span={span(image.width / image.height)}
           >
             <button
               className="gallery-image"
@@ -160,4 +165,9 @@ export function Gallery({
       </dialog>
     </>
   );
+}
+
+function span(ratio: number) {
+  if (ratio > 1.9) return "full";
+  return ratio < 0.9 ? "third" : "half";
 }

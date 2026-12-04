@@ -281,7 +281,6 @@ em {
 .hero,
 .index-section,
 .dark-section,
-.clay-section,
 .cta,
 .site-footer,
 .values-section,
@@ -606,97 +605,6 @@ em {
 }
 
 /* ==========================================================================
-   CURSOR
-
-   Decorative only. Everything it signals is already carried by the element
-   underneath it, and it never appears on touch or under reduced motion.
-   ========================================================================== */
-
-.cursor {
-  position: fixed;
-  inset: 0;
-  z-index: 900;
-  pointer-events: none;
-  display: none;
-}
-
-.cursor[data-enabled="true"] {
-  display: block;
-}
-
-.cursor-dot,
-.cursor-ring {
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  will-change: transform;
-}
-
-.cursor-dot {
-  width: 5px;
-  height: 5px;
-  margin: -2.5px 0 0 -2.5px;
-  border-radius: 50%;
-  background: var(--ink);
-  mix-blend-mode: difference;
-  filter: invert(1);
-}
-
-.cursor-ring {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  margin: -21px 0 0 -21px;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
-  transition:
-    width 0.42s var(--ease),
-    height 0.42s var(--ease),
-    margin 0.42s var(--ease),
-    background-color 0.42s var(--ease),
-    border-color 0.42s var(--ease);
-}
-
-.cursor-label {
-  font-size: 0.6rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #fffaf1;
-  opacity: 0;
-  transform: scale(0.8);
-  transition: opacity 0.3s, transform 0.4s var(--ease);
-  white-space: nowrap;
-}
-
-.cursor[data-state="link"] .cursor-ring {
-  width: 58px;
-  height: 58px;
-  margin: -29px 0 0 -29px;
-  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
-}
-
-.cursor[data-state="label"] .cursor-ring {
-  width: 92px;
-  height: 92px;
-  margin: -46px 0 0 -46px;
-  background: var(--amber);
-  border-color: var(--amber);
-}
-
-.cursor[data-state="label"] .cursor-label {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.cursor[data-state="label"] ~ .cursor-dot,
-.cursor[data-state="label"] .cursor-dot {
-  opacity: 0 !important;
-}
-
-/* ==========================================================================
    PAGE TRANSITION
    ========================================================================== */
 
@@ -733,9 +641,8 @@ em {
   content: "";
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
+  /* The scrolled bar is drawn in the site's amber; ink on it is 5:1. */
+  background: var(--amber);
   opacity: 0;
   transition: opacity 0.5s var(--ease);
 }
@@ -767,37 +674,16 @@ em {
 }
 
 .brand img {
-  width: 38px;
+  width: 60px;
   height: auto;
   object-fit: contain;
   transform-origin: left center;
   transition: transform 0.5s var(--ease), filter 0.4s, opacity 0.4s;
 }
 
-/* 32/38, expressed as a scale so the condensation never triggers layout. */
+/* ~50/60, expressed as a scale so the condensation never triggers layout. */
 .site-header[data-condensed="true"] .brand img {
   transform: scale(0.842);
-}
-
-.brand-type {
-  font-family: var(--font-serif), serif;
-  font-size: 1.45rem;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  transition: font-size 0.5s var(--ease);
-}
-
-.site-header[data-condensed="true"] .brand-type {
-  font-size: 1.28rem;
-}
-
-.brand-small {
-  font-family: var(--font-sans), sans-serif;
-  font-size: 0.58rem;
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  vertical-align: 0.35em;
 }
 
 /* Over a dark hero the bar is drawn in light; once condensed it always reverts
@@ -807,12 +693,15 @@ em {
   --accent-fg: var(--amber-lt);
 }
 
-/* The mark is supplied as white artwork, so it is knocked back to ink on every
-   light ground and left alone over the dark heroes. */
-.site-header[data-dark="false"] .brand img,
-.site-header[data-condensed="true"] .brand img {
-  filter: brightness(0);
-  opacity: 0.86;
+/* The logo's ink would vanish over a dark hero, so there it swaps to the
+   reversed artwork (ink drawn white, tan kept). */
+.brand-logo-light,
+.site-header[data-dark="true"][data-condensed="false"] .brand-logo {
+  display: none;
+}
+
+.site-header[data-dark="true"][data-condensed="false"] .brand-logo-light {
+  display: block;
 }
 
 .desktop-nav {
@@ -881,17 +770,28 @@ em {
   color: var(--accent-fg);
 }
 
+/* Amber on the amber bar disappears, so the current page is underlined in ink. */
+.site-header[data-condensed="true"] .nav-link[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .nav-cta {
   display: inline-flex;
   align-items: center;
   gap: 12px;
   padding: 13px 20px;
-  border: 1px solid currentColor;
+  border: 1px solid var(--ink);
   border-radius: 999px;
+  /* Black pill; on hover a paper fill wipes in from the left and the text flips to ink. */
+  background: linear-gradient(var(--paper), var(--paper)) left / 0% 100% no-repeat, var(--ink);
+  color: var(--paper);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+  transition: background-size 0.5s var(--ease), color 0.4s var(--ease),
+    transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
 }
 
 .nav-cta .arrow {
@@ -902,13 +802,15 @@ em {
 
 .nav-cta:hover,
 .nav-cta:focus-visible {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: #fffaf1;
+  background-size: 100% 100%;
+  color: var(--ink);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--ink) 60%, transparent);
 }
 
-.nav-cta:hover .arrow {
-  transform: translate(3px, -3px);
+.nav-cta:hover .arrow,
+.nav-cta:focus-visible .arrow {
+  transform: translate(3px, -3px) rotate(45deg);
 }
 
 .menu-trigger {
@@ -1073,6 +975,12 @@ em {
   position: absolute;
   inset: -3%;
   will-change: transform;
+}
+
+/* next/image `fill` positions against its parent, which is this <picture>. */
+.hero-media picture {
+  position: absolute;
+  inset: 0;
 }
 
 .hero-media img {
@@ -1315,8 +1223,7 @@ em {
   background: var(--paper);
 }
 
-/* Scoped to the editorial sheet only: the measures below it are a different
-   grid and must not inherit this one. */
+/* Scoped to the editorial sheet only. */
 .manifesto-sheet {
   display: grid;
   grid-template-columns: minmax(0, 150px) minmax(0, 3.1fr) minmax(0, 1.6fr);
@@ -1413,207 +1320,8 @@ em {
   color: var(--muted-fg);
 }
 
-.measure-row {
-  margin-top: clamp(84px, 11vw, 170px);
-}
-
-.measures {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.1fr);
-  gap: clamp(20px, 3vw, 48px);
-  padding-top: 26px;
-  border-top: 1px solid var(--line-strong);
-}
-
-.measure-value {
-  display: block;
-  font-family: var(--font-serif), serif;
-  font-size: clamp(3rem, 6.2vw, 6.4rem);
-  line-height: 0.9;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
-}
-
-.measure-label {
-  display: block;
-  max-width: 22ch;
-  margin-top: 14px;
-  font-size: 0.84rem;
-  color: var(--muted-fg);
-}
-
-.measure-note {
-  align-self: end;
-  font-family: var(--font-serif), serif;
-  font-size: clamp(1.15rem, 1.6vw, 1.55rem);
-  line-height: 1.25;
-}
-
 /* ==========================================================================
-   02 — STREETSCAPE (warm stone, horizontal)
-   ========================================================================== */
-
-/* Pinned sections must fit the viewport exactly: anything past it is simply
-   never seen, because the section is held still while the page scrolls behind
-   the pin. So the height is fixed to the viewport and the plate strip takes
-   whatever is left after the heading, the annotations and the foot — no magic
-   numbers to drift out of sync. */
-.street {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100svh;
-  padding-block: clamp(44px, 6vw, 88px);
-  background: var(--paper-warm);
-  overflow: hidden;
-}
-
-.street-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
-.street-head .sheet-index {
-  position: static;
-}
-
-.street-title {
-  font-size: var(--t-section);
-}
-
-.street-title em {
-  color: var(--clay);
-}
-
-.street-viewport {
-  display: flex;
-  flex: 1 1 auto;
-  min-height: 0;
-  /* Reserve the space the annotations hang into, so they are inside the
-     section rather than clipped by it. */
-  padding-bottom: clamp(112px, 13vh, 140px);
-  margin-block: clamp(20px, 3vw, 44px) 0;
-  /* The row scrolls by hand wherever it is not pinned — which includes wide,
-     short desktops, where the plates fit and there is nothing to pan. */
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.street-viewport::-webkit-scrollbar {
-  display: none;
-}
-
-/* Pinned: GSAP drives this axis, so native scrolling has to give way. */
-.street[data-pan="pinned"] .street-viewport {
-  overflow: hidden;
-}
-
-/* The progress rule measures the pan. With no pan it measures nothing. */
-.street:not([data-pan="pinned"]) .street-progress {
-  display: none;
-}
-
-.street-viewport:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 4px;
-}
-
-.street-track {
-  display: flex;
-  align-items: flex-end;
-  gap: clamp(20px, 3vw, 54px);
-  height: 100%;
-  padding-inline: var(--gutter);
-  will-change: transform;
-}
-
-/* The plate's height is the design decision; its width is not. Width comes
-   from `aspect-ratio`, set per plate from the source file's own dimensions, so
-   `cover` has nothing left to crop and every facade is shown whole. Setting a
-   width here — as a viewport multiple, say — is what silently guillotines the
-   roofline and the ground off a 3:2 render. */
-.street-plate {
-  position: relative;
-  flex: none;
-  height: 100%;
-  background: var(--paper);
-}
-
-.street-plate-link {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.street-plate img {
-  object-fit: cover;
-  transition: transform 1.2s var(--ease);
-}
-
-.street-plate-link:hover img,
-.street-plate-link:focus-visible img {
-  transform: scale(1.03);
-}
-
-/* Annotations hang off the image on a leader line, the way a dimension is
-   called out on a drawing. */
-.street-note {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  transform: translateY(calc(100% + 22px));
-}
-
-/* Taken out of flow: translating it kept its 30px box in the note's height, so
-   the annotation measured 42px taller than it looks and pushed itself through
-   the reserved space into the section's foot on short viewports. */
-.street-note-rule {
-  position: absolute;
-  top: -30px;
-  left: 0;
-  width: 1px;
-  height: 30px;
-  background: var(--line-strong);
-}
-
-.street-note .label {
-  color: var(--ink);
-}
-
-.street-note p {
-  margin-top: 8px;
-  font-size: 0.86rem;
-  color: var(--muted-fg);
-}
-
-.street-foot {
-  display: flex;
-  align-items: center;
-  gap: clamp(18px, 3vw, 40px);
-  margin-top: clamp(20px, 2.5vw, 36px);
-}
-
-.street-progress {
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.street-progress-bar {
-  display: block;
-  height: 100%;
-  background: var(--clay);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-/* ==========================================================================
-   03 — PROJECT INDEX (ink)
+   02 — PROJECT INDEX (ink)
 
    An exhibition index. The architecture is held back until the pointer asks for
    it, so the section reads as a list of names first and pictures second.
@@ -1889,19 +1597,21 @@ em {
 }
 
 /* ==========================================================================
-   05 — PRINCIPLES (clay)
+   05 — PRINCIPLES (warm paper)
 
-   The only painted section on the site. Clay is taken from the stone cladding
-   in the Sundaram Palms visualisation that sits beside it.
+   The light break between After Dark and the closing CTA, both dark. Painted
+   in the second paper tone, with clay — taken from the stone cladding in the
+   Sundaram Palms visualisation beside it — kept as the accent, the same way
+   the manifesto uses it. A full clay ground clashed with the amber header.
    ========================================================================== */
 
-/* The one painted section announces itself: the colour field expands from a
-   band to fill the viewport as you arrive, so the change of world is something
-   that happens rather than something you land in. */
+/* The field expands from a band to fill the viewport as you arrive, so the
+   change of ground is something that happens rather than something you land in. */
 .clay-section {
   position: relative;
   padding-block: var(--block);
-  color: #fdf7ef;
+  background: var(--ink-deep);
+  color: var(--ink);
   isolation: isolate;
 }
 
@@ -1909,7 +1619,7 @@ em {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--clay);
+  background: var(--paper-warm);
 }
 
 .clay-grid {
@@ -1924,8 +1634,7 @@ em {
 }
 
 .clay-section {
-  --muted-fg: color-mix(in srgb, #fff 88%, transparent);
-  --accent-fg: #ffdcae;
+  --accent-fg: var(--clay);
 }
 
 .clay-copy .sheet-index {
@@ -1938,7 +1647,7 @@ em {
 }
 
 .clay-title em {
-  color: #ffdcae;
+  color: var(--clay);
 }
 
 .clay-lede {
@@ -1946,7 +1655,7 @@ em {
   margin-top: 26px;
   font-size: var(--t-lead);
   line-height: 1.45;
-  color: color-mix(in srgb, #fff 86%, transparent);
+  color: var(--stone);
 }
 
 .clay-list {
@@ -1954,7 +1663,7 @@ em {
 }
 
 .clay-list li {
-  border-top: 1px solid color-mix(in srgb, #fff 28%, transparent);
+  border-top: 1px solid var(--line-strong);
 }
 
 .clay-list li > div {
@@ -1969,7 +1678,7 @@ em {
   font-family: var(--font-serif), serif;
   font-size: 1.45rem;
   line-height: 1;
-  color: #ffdcae;
+  color: var(--clay);
 }
 
 .clay-list h3 {
@@ -1979,11 +1688,11 @@ em {
 .clay-list p {
   max-width: 44ch;
   font-size: 0.9rem;
-  color: color-mix(in srgb, #fff 88%, transparent);
+  color: var(--stone);
 }
 
 .clay-copy .text-link {
-  color: #fff;
+  color: var(--ink);
 }
 
 /* An arch, not a blob — the smallest piece of architecture there is.
@@ -2019,7 +1728,7 @@ em {
 }
 
 .clay-plate .frame-caption {
-  color: color-mix(in srgb, #fff 74%, transparent);
+  color: var(--stone);
 }
 
 /* ==========================================================================
@@ -2148,7 +1857,7 @@ em {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
   gap: clamp(26px, 4vw, 64px);
   padding-block: clamp(40px, 5vw, 70px);
 }
@@ -2409,26 +2118,23 @@ em {
   transform: scale(1.045);
 }
 
-.image-tag,
-.image-status {
+.image-tag {
   position: absolute;
   top: 16px;
+  left: 16px;
   padding: 7px 12px;
   font-size: 0.6rem;
   letter-spacing: 0.16em;
   backdrop-filter: blur(6px);
-}
-
-.image-tag {
-  left: 16px;
   background: color-mix(in srgb, var(--ink-deep) 62%, transparent);
   color: #fff;
 }
 
+/* amber-deep, not amber: white 0.6rem type on --amber is under 4.5:1. */
 .image-status {
+  left: auto;
   right: 16px;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  color: var(--ink);
+  background: var(--amber-deep);
 }
 
 .project-caption {
@@ -4355,6 +4061,121 @@ em {
 }
 
 /* ==========================================================================
+   ENQUIRY POPUP
+
+   The contact page's form, offered once per visit as a card over the page.
+   ========================================================================== */
+
+/* One card on every screen: every field the contact form asks, minus the
+   intro and help copy (the heading already says what this is). ~80% of a phone
+   screen, a column's width on desktop, with the page visible on all four
+   sides; on a short screen the card scrolls inside itself. */
+.enquiry-popup {
+  width: min(80vw, 460px);
+  max-width: none;
+  max-height: 80svh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--paper-warm);
+  color: var(--ink);
+  box-shadow: 0 30px 90px rgba(11, 12, 7, 0.35);
+  outline: none;
+}
+
+.enquiry-popup::backdrop {
+  background: rgba(11, 12, 7, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.enquiry-popup[open] {
+  animation: popup-rise 0.8s var(--ease);
+}
+
+.enquiry-popup[open]::backdrop {
+  animation: popup-fade 0.5s ease-out;
+}
+
+@keyframes popup-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+@keyframes popup-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.popup-body {
+  max-height: 80svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(14px, 2.4vw, 32px) clamp(20px, 2.6vw, 36px)
+    clamp(20px, 2.6vw, 36px);
+}
+
+.popup-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: clamp(12px, 1.6vw, 20px);
+  padding-bottom: clamp(10px, 1.2vw, 14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.popup-top .label {
+  color: var(--accent-fg);
+}
+
+/* The menu's close control, in ink. */
+.popup-close {
+  color: var(--ink);
+}
+
+.enquiry-popup .enquiry-form {
+  padding: 0;
+  background: none;
+}
+
+.enquiry-popup .enquiry-form > h2 {
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+}
+
+.enquiry-popup .form-intro,
+.enquiry-popup .form-help {
+  display: none;
+}
+
+.enquiry-popup .form-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(10px, 1.2vw, 16px);
+  margin-top: clamp(12px, 1.6vw, 22px);
+}
+
+.enquiry-popup .form-field {
+  gap: 4px;
+}
+
+.enquiry-popup .form-field input {
+  padding-block: clamp(8px, 0.9vw, 12px);
+}
+
+.enquiry-popup .form-consent {
+  margin-block: clamp(14px, 1.6vw, 22px);
+  font-size: 0.8rem;
+}
+
+.enquiry-popup .button {
+  justify-content: space-between;
+  width: 100%;
+}
+
+/* ==========================================================================
    CAREERS
    ========================================================================== */
 
@@ -4682,11 +4503,6 @@ em {
     margin-top: clamp(40px, 6vw, 70px);
   }
 
-  .measures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 34px;
-  }
-
   .clay-grid,
   .masterplan-section,
   .location-grid,
@@ -4715,6 +4531,12 @@ em {
 
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Three columns in a two-column grid: the address takes the full row so
+     Explore and Connect sit side by side instead of leaving a hole. */
+  .footer-col-wide {
+    grid-column: 1 / -1;
   }
 
   .project-facts {
@@ -4788,86 +4610,39 @@ em {
   }
 }
 
-/* A short desktop viewport has little height to give the plates, and plate
-   width follows plate height — so the row shrinks and the pan disappears.
-   Trimming the section's own furniture hands that height back. */
-@media (min-width: 1024px) and (max-height: 860px) {
-  .street {
-    padding-block: clamp(28px, 4vh, 56px);
-  }
-
-  .street-viewport {
-    padding-bottom: clamp(96px, 12vh, 120px);
-    margin-block: clamp(14px, 2vh, 28px) 0;
-  }
-
-  .street-foot {
-    margin-top: clamp(14px, 2vh, 24px);
-  }
-}
-
-/* Below the pin breakpoint the street is driven by the thumb instead of the
-   scroll wheel — same idea, native control. */
-@media (max-width: 1023px) {
-  .street {
-    height: auto;
-  }
-
-  .street-track {
-    height: auto;
-  }
-
-  .street-plate {
-    height: clamp(260px, 46svh, 460px);
-  }
-
-  /* overflow-x:auto computes overflow-y to auto as well, so the annotations
-     hanging below the plate need room inside the scroller or they are clipped
-     and trap a second scrollbar. */
-  .street-viewport {
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    /* Snapping aligns a plate's own edge with the scroller's edge, which
-       otherwise scrolls the track's gutter straight out of view on load and
-       leaves the first facade and its annotation cut off at x=0. The snapport
-       has to be inset by the same gutter the track is padded by. */
-    scroll-padding-inline: var(--gutter);
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .street-foot {
-    margin-top: 0;
-  }
-
-  .street-viewport::-webkit-scrollbar {
-    display: none;
-  }
-
-  .street-track {
-    padding-inline: var(--gutter);
-  }
-
-  .street-plate {
-    scroll-snap-align: start;
-  }
-
-  /* The pan is a native scroller here, so the scroll bar is the progress
-     indicator and a second one would be noise. */
-  .street-progress {
-    display: none;
-  }
-}
-
 @media (max-width: 767px) {
   :root {
-    --t-hero: clamp(3rem, 13.5vw, 4.6rem);
+    --t-hero: clamp(2.6rem, 12vw, 4.2rem);
     --t-display: clamp(2.3rem, 9.6vw, 3.4rem);
     --t-section: clamp(2rem, 8.6vw, 3rem);
   }
 
+  /* A full-screen frame blew the portrait render up past its own proportions
+     and hid the house behind the copy. Shorter, it shows the whole elevation and
+     lets the next sheet peek in, which is the scroll cue. */
   .hero {
-    min-height: 100svh;
+    min-height: min(82svh, 720px);
+    padding-block: 104px 22px;
+  }
+
+  .hero-copy {
+    padding-bottom: 28px;
+  }
+
+  .hero-eyebrow {
+    margin-bottom: 16px;
+  }
+
+  .hero-sub {
+    margin-top: 16px;
+  }
+
+  .hero-actions {
+    margin-top: 22px;
+  }
+
+  .brand img {
+    width: 46px;
   }
 
   .hero-headline {
@@ -4885,8 +4660,7 @@ em {
   }
 
   .hero-scroll {
-    order: 2;
-    justify-content: center;
+    display: none;
   }
 
   .manifesto-sheet,
@@ -4905,7 +4679,6 @@ em {
     max-width: none;
   }
 
-  .measures,
   .projects-grid,
   .gallery-grid,
   .related-grid,
@@ -4914,20 +4687,6 @@ em {
   .project-facts,
   .footer-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* The reference and the section title were sharing one line across a 375px
-     screen, each squeezing the other. Stacked, both are read at full size. */
-  .street-head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  /* The strip's annotations sit inside the scroller's reserved space; a note
-     that wraps to a second line needs more of it than a desktop one does. */
-  .street-viewport {
-    padding-bottom: 128px;
   }
 
   /* The sticky section bar had the whole width to itself and the media note
@@ -4968,10 +4727,6 @@ em {
     margin-top: 0;
   }
 
-  .measures {
-    gap: 30px;
-  }
-
   .dark-section,
   .cta {
     min-height: 0;
@@ -4999,6 +4754,71 @@ em {
 
   .hero-actions .button {
     width: auto;
+  }
+}
+
+/* Phones: touch and legibility. Nothing here changes the layout — hit areas
+   grow through padding that a matching negative margin hands straight back. */
+@media (max-width: 767px) {
+  :root {
+    --t-label: 0.6875rem;
+  }
+
+  /* iOS Safari zooms the whole page into any field set below 16px. */
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    font-size: 1rem;
+  }
+
+  .footer-col a,
+  .footer-legal a,
+  .mobile-menu-bottom a,
+  .subtle-link,
+  .hero-scroll {
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+
+  .stage-nav a {
+    padding-block: 7px;
+    margin-block: -7px;
+  }
+
+  .project-back {
+    padding-block: 10px;
+    margin-block: -10px calc(clamp(24px, 4vw, 48px) - 10px);
+  }
+
+  /* The rule under these is their border, so they only grow upward. */
+  .contact-large-link {
+    padding-top: 10px;
+    margin-top: -10px;
+  }
+
+  /* The bar keeps its height; the links take the padding the bar gives up. */
+  .project-subnav > div {
+    padding-block: 4px;
+  }
+
+  .project-subnav a {
+    padding: 12px 4px;
+    margin-inline: -4px;
+  }
+
+  .filter-buttons button,
+  .gallery-nav button,
+  .immersive-nav button,
+  .plans-nav button {
+    padding-block: 19px 20px;
+    margin-block: -7px;
+  }
+
+  /* "Prepare your enquiry" broke over two lines in a 320px form panel. The
+     button is full width here, so the gap was only ever a minimum. */
+  .button {
+    gap: 16px;
+    padding-inline: 22px 18px;
   }
 }
 
@@ -5045,8 +4865,7 @@ em {
     color: var(--ink);
   }
 
-  .index-plate,
-  .cursor {
+  .index-plate {
     display: none;
   }
 
@@ -5054,8 +4873,460 @@ em {
   .index-plate-item {
     clip-path: none;
   }
+}
 
-  .street-viewport {
-    overflow-x: auto;
+/* ==========================================================================
+   PROJECT CATALOGUE SECTIONS
+
+   Built from what a project's catalogue states: the story, why to choose it,
+   the villa, grouped amenities, the configurations table, the specification
+   and the neighbourhood. Same sheet, same rules, same three voices; each
+   section takes a different layout so a long project page keeps its rhythm.
+   ========================================================================== */
+
+/* --- overview ------------------------------------------------------------ */
+
+.detail-story {
+  display: grid;
+  gap: 1em;
+  max-width: 62ch;
+  margin-top: clamp(22px, 2.6vw, 34px);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
+}
+
+.project-approvals {
+  margin-top: 22px;
+}
+
+/* --- why choose: numbered notes on the dark sheet ----------------------- */
+
+.highlights-section {
+  background: var(--ink);
+  color: var(--paper);
+  --muted-fg: var(--stone-lt);
+  --accent-fg: var(--amber-lt);
+}
+
+.highlights-section h2 em {
+  color: var(--amber-lt);
+}
+
+.highlights-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: clamp(36px, 6vw, 110px);
+  align-items: start;
+}
+
+/* The heading holds its place while the notes run past it. */
+.highlights-head {
+  position: sticky;
+  top: clamp(90px, 12vh, 130px);
+}
+
+.highlights-head h2 {
+  margin-top: 16px;
+}
+
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(36px, 4.5vw, 70px) clamp(26px, 4vw, 64px);
+}
+
+.highlights li {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-light);
+}
+
+/* The second column sits lower, as the gallery's does. */
+.highlights li:nth-child(even) {
+  margin-top: clamp(0px, 4vw, 56px);
+}
+
+.highlights h3 {
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.highlights p {
+  max-width: 40ch;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--stone-lt);
+}
+
+/* --- the villa: one running line of annotation, then the notes ---------- */
+
+.villa-features {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 1240px;
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.45rem, 2.6vw, 2.5rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.villa-features li:not(:last-child)::after {
+  content: "/";
+  margin-inline: 0.42em;
+  font-style: italic;
+  color: var(--accent-fg);
+}
+
+.villa-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(26px, 4vw, 64px);
+  margin-top: clamp(48px, 6vw, 90px);
+}
+
+.villa-notes > div {
+  padding-block: 20px 26px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.villa-notes dt {
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.villa-notes dd {
+  max-width: 34ch;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted-fg);
+}
+
+.villa-caveat,
+.plans-note,
+.connectivity-note {
+  margin-top: 26px;
+  font-size: 0.8rem;
+  color: var(--muted-fg);
+}
+
+/* --- amenities, grouped as the catalogue groups them --------------------- */
+
+.amenity-groups {
+  display: grid;
+  gap: clamp(56px, 8vw, 120px);
+}
+
+.amenity-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: start;
+  padding-top: 28px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.amenity-group[data-illustrated="true"] .amenity-group-head {
+  position: sticky;
+  top: clamp(90px, 12vh, 130px);
+}
+
+.amenity-group-head h3 {
+  font-family: var(--font-serif), serif;
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.amenity-group-head p {
+  max-width: 38ch;
+  margin-top: 14px;
+  color: var(--muted-fg);
+}
+
+.amenity-group-head figure {
+  position: relative;
+  overflow: hidden;
+  margin: clamp(22px, 3vw, 34px) 0 0;
+  background: var(--paper-warm);
+}
+
+.amenity-group-head figure img {
+  object-fit: cover;
+}
+
+/* The schedule's first row would double the group's own rule. */
+.amenity-group .amenity-schedule > div:first-child,
+.amenity-group .amenity-schedule > div:nth-child(2) {
+  padding-top: 0;
+}
+
+/* --- configurations table: also the plan switch -------------------------- */
+
+.plans-schedule {
+  display: grid;
+  margin-bottom: clamp(30px, 4vw, 48px);
+  border-top: 1px solid var(--line-strong);
+}
+
+.plans-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1fr)
+    minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  width: 100%;
+  padding: 14px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.35s var(--ease),
+    color 0.35s var(--ease);
+}
+
+.plans-row-head {
+  padding-block: 12px;
+}
+
+button.plans-row {
+  cursor: pointer;
+}
+
+button.plans-row:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+button.plans-row[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button.plans-row:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+
+.plans-row-name {
+  font-family: var(--font-serif), serif;
+  font-size: 1.25rem;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+/* --- master plan notes --------------------------------------------------- */
+
+.masterplan-notes {
+  max-width: 36ch;
+  margin-block: 20px 6px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.masterplan-notes li {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+/* --- specification: grouped by trade, set in columns --------------------- */
+
+.specs-section {
+  background: var(--paper-warm);
+}
+
+.specs {
+  columns: 3 260px;
+  column-gap: clamp(28px, 4vw, 64px);
+}
+
+.specs-group {
+  break-inside: avoid;
+  margin-bottom: clamp(30px, 3.5vw, 46px);
+  padding-top: 18px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.specs-group h3 {
+  color: var(--accent-fg);
+}
+
+.specs-group ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* A dimension tick, not a bullet. */
+.specs-group li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.specs-group li::before {
+  content: "";
+  position: absolute;
+  top: 0.75em;
+  left: 0;
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+/* --- neighbourhood and site address -------------------------------------- */
+
+.connectivity-lede {
+  max-width: 60ch;
+  margin-top: 18px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted-fg);
+}
+
+.location-address {
+  display: grid;
+  gap: 8px;
+  max-width: 40ch;
+  margin-top: 26px;
+  font-size: 0.95rem;
+  font-style: normal;
+  line-height: 1.5;
+  color: color-mix(in srgb, #fff 78%, transparent);
+}
+
+/* --- gallery: a note per category, portrait photographs three to a row --- */
+
+.gallery-note {
+  margin-bottom: clamp(18px, 2vw, 26px);
+}
+
+.gallery-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.gallery-grid figure[data-span="half"] {
+  grid-column: span 3;
+}
+
+.gallery-grid figure[data-span="third"] {
+  grid-column: span 2;
+  margin-top: 0;
+}
+
+.gallery-grid figure[data-span="third"]:nth-child(3n + 2) {
+  margin-top: clamp(24px, 5vw, 76px);
+}
+
+@media (max-width: 1100px) {
+  .highlights-layout,
+  .amenity-group {
+    grid-template-columns: minmax(0, 1fr);
   }
+
+  .highlights-head,
+  .amenity-group[data-illustrated="true"] .amenity-group-head {
+    position: static;
+  }
+
+  .villa-notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .highlights,
+  .villa-notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .highlights li:nth-child(even) {
+    margin-top: 0;
+  }
+
+  .amenity-group .amenity-schedule > div:nth-child(2) {
+    padding-top: clamp(14px, 1.8vw, 20px);
+  }
+
+  /* Each row becomes a small card of labelled figures. */
+  .plans-row-head {
+    display: none;
+  }
+
+  .plans-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+    padding: 16px 12px;
+  }
+
+  .plans-row-name {
+    grid-column: 1 / -1;
+  }
+
+  .plans-row [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: var(--t-label);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.62;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gallery-grid figure[data-span="half"] {
+    grid-column: 1 / -1;
+  }
+
+  .gallery-grid figure[data-span="third"] {
+    grid-column: span 1;
+  }
+
+  .gallery-grid figure[data-span="third"]:nth-child(3n + 2) {
+    margin-top: 0;
+  }
+
+  .gallery-grid figure[data-span="third"]:nth-child(even) {
+    margin-top: 28px;
+  }
+}
+
+/* A stitched plan sheet is four drawings wide: it gets the full measure, and
+   its figures run in a row beneath it. */
+.plans-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.plans-plate {
+  scroll-margin-top: 90px;
+}
+
+.plans-meta dl {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  column-gap: clamp(20px, 3vw, 44px);
+}
+
+.plans-meta .text-link {
+  display: inline-flex;
+}
+
+/* The notes' own sequence, kept apart from the sheet's section references. */
+.highlight-num {
+  color: var(--accent-fg);
+  font-variant-numeric: tabular-nums;
 }

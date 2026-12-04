@@ -372,7 +372,6 @@ designed empty state, so supplying it is a data change.
 
 | Needed | Blocks |
 | --- | --- |
-| Stage for each project (completed / ongoing / upcoming) | `/projects/completed\|ongoing\|upcoming` listings |
 | Pricing per project and configuration | EMI seeding, price display |
 | Floor plans | Floor-plan viewer |
 | Interior / amenity / lifestyle photography | Gallery categories, image-led amenities |

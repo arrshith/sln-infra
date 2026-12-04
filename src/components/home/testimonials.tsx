@@ -37,7 +37,7 @@ export async function Testimonials() {
       <div className="sheet voices-head">
         <div>
           <p className="sheet-index label">
-            <span className="label-num">06</span>
+            <span className="label-num">05</span>
             <span className="label-sep">/</span> In their words
           </p>
           <RevealText
@@ -114,7 +114,7 @@ function NothingToShowYet() {
     <section className="voices-empty section-pad" aria-hidden="true">
       <div className="sheet">
         <p className="label muted">
-          <span className="label-num">06</span>
+          <span className="label-num">05</span>
           <span className="label-sep">/</span> In their words
         </p>
         <p className="voices-empty-note">

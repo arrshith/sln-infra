@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   DUR,
   EASE,
@@ -265,55 +265,6 @@ export function Magnetic({
   return (
     <span className={`magnetic ${className}`.trim()} ref={ref}>
       {children}
-    </span>
-  );
-}
-
-/**
- * Counts a figure up as it enters the viewport. Keeps the literal string in the
- * DOM for anyone who never sees the animation.
- */
-export function Counter({
-  value,
-  className = "",
-}: {
-  value: string;
-  className?: string;
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [pad] = useState(() =>
-    value.replace(/\d/g, "").length === 0 ? value.length : 0,
-  );
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || prefersReducedMotion()) return;
-    const target = Number(value);
-    if (!Number.isFinite(target)) return;
-    const { gsap, ScrollTrigger } = registerGsap();
-
-    const counter = { n: Math.max(0, target - Math.min(target, 40)) };
-    const trigger = ScrollTrigger.create({
-      trigger: el,
-      start: "top 88%",
-      once: true,
-      onEnter: () =>
-        gsap.to(counter, {
-          n: target,
-          duration: 1.4,
-          ease: EASE.out,
-          onUpdate: () => {
-            el.textContent = String(Math.round(counter.n)).padStart(pad, "0");
-          },
-        }),
-    });
-
-    return () => trigger.kill();
-  }, [value, pad]);
-
-  return (
-    <span className={className} ref={ref}>
-      {value}
     </span>
   );
 }

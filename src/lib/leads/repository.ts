@@ -87,8 +87,3 @@ export function getRepository(): LeadRepository | null {
 export function setRepository(repository: LeadRepository | null): void {
   registered = repository;
 }
-
-/** Whether leads are durably stored in this deployment. */
-export function hasPersistence(): boolean {
-  return getRepository() !== null;
-}

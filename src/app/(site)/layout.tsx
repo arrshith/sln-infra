@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/ui";
-import { Cursor } from "@/components/cursor";
 import { PageTransition } from "@/components/page-transition";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { WhatsAppCta } from "@/components/whatsapp";
+import { EnquiryPopup } from "@/components/enquiry-popup";
 import { Analytics } from "@/components/analytics";
 import { company } from "@/lib/content";
 import { siteUrl } from "@/lib/metadata";
@@ -53,7 +53,7 @@ export default function RootLayout({
     "@type": "Organization",
     name: company.name,
     url: siteUrl,
-    logo: `${siteUrl}/images/logo.webp`,
+    logo: `${siteUrl}/images/sln-logo.webp`,
     foundingDate: "2018",
     telephone: "+918095044474",
     email: company.email,
@@ -70,6 +70,9 @@ export default function RootLayout({
   };
   return (
     <html lang="en-IN" className={`${sans.variable} ${serif.variable}`}>
+      {/* Extensions such as Grammarly add attributes to <body> before React
+          hydrates. This silences only this element's own attributes; real
+          mismatches in the tree below are still reported. */}
       <body id="top" suppressHydrationWarning>
         <a className="skip-link" href="#main">
           Skip to content
@@ -81,8 +84,13 @@ export default function RootLayout({
         </main>
         <Footer />
         <PageTransition />
-        <Cursor />
         <WhatsAppCta />
+        <EnquiryPopup
+          deliveryEnabled={Boolean(
+            process.env.ENQUIRY_WEBHOOK_URL &&
+            process.env.ENQUIRY_WEBHOOK_SECRET,
+          )}
+        />
         <Analytics />
         <script
           type="application/ld+json"

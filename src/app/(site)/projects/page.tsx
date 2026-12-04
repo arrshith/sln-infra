@@ -7,8 +7,8 @@ import { pageMetadata, resolveMetadata } from "@/lib/metadata";
 export async function generateMetadata() {
   return resolveMetadata(
     pageMetadata(
-    "Our villa communities",
-      "Explore SLN Infra’s villa communities in Bengaluru and Hyderabad. Discover Nidhi Aura, Nidhi Palms, Sundaram Palms, Palazzo, Vogue and Code Name SLN.",
+      "Our villa communities",
+      "Explore SLN Infra’s villa communities in Bengaluru and Hyderabad. Discover Nidhi Aura, Nidhi Palms, Sundaram Palms, Palazzo, Vogue and an upcoming community off Whitefield.",
       "/projects",
     ),
     "/projects",
