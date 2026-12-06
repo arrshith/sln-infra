@@ -199,15 +199,18 @@ export function Footer() {
             <div className="footer-col">
               <p className="label muted">Explore</p>
               <Link href="/projects">Our projects</Link>
-              <Link href="/about">Our story</Link>
-              <Link href="/blog">Journal</Link>
+              <Link href="/about">About us</Link>
               <Link href="/careers">Careers</Link>
               <Link href="/channel-partners">Channel partners</Link>
               <Link href="/contact">Get in touch</Link>
             </div>
             <div className="footer-col">
               <p className="label muted">Connect</p>
-              <a href={company.phoneHref}>{company.phone}</a>
+              {company.phones.map((p) => (
+                <a key={p.href} href={p.href}>
+                  {p.label}
+                </a>
+              ))}
               <a href={`mailto:${company.email}`}>{company.email}</a>
               {company.socials.map((social) => (
                 <a

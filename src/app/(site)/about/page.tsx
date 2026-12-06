@@ -1,14 +1,14 @@
 import { ContactCTA, TextLink } from "@/components/ui";
 import { Masthead } from "@/components/masthead";
 import { RevealText, ScrollWords } from "@/components/motion/text";
-import { ImageReveal, Parallax, Reveal } from "@/components/motion/primitives";
+import { Reveal } from "@/components/motion/primitives";
 import { principles } from "@/lib/content";
 import { pageMetadata, resolveMetadata } from "@/lib/metadata";
 
 export async function generateMetadata() {
   return resolveMetadata(
     pageMetadata(
-    "Our story — building with care since 2018",
+    "About us — building with care since 2018",
       "Get to know SLN Infra. Since 2018, we have brought thoughtful planning, quality construction and a connection to nature to villa communities in Bengaluru and Hyderabad.",
       "/about",
       "/images/aura-6.webp",
@@ -22,7 +22,7 @@ export default function AboutPage() {
     <>
       <Masthead
         index="01"
-        section="Our story, since 2018"
+        section="About us, since 2018"
         title={
           <>
             Good homes begin
@@ -38,26 +38,8 @@ export default function AboutPage() {
         }
       />
 
-      {/* A gentler overscale than the inset plates use: every percent of scale
-          here is another slice off the top and bottom of a full-width
-          elevation, and the roofline is the first thing to go. */}
-      <div className="about-banner">
-        <Parallax speed={0.09} scale={1.08}>
-          <ImageReveal
-            src="/images/aura-6.webp"
-            alt="SLN Nidhi Aura architectural visualisation, with contemporary villas and landscaped gardens"
-            sizes="100vw"
-            priority
-            from="bottom"
-          />
-        </Parallax>
-        <span className="media-caption">
-          SLN Nidhi Aura / Architectural visualisation
-        </span>
-      </div>
-
       <section id="our-story" className="manifesto">
-        <div className="sheet manifesto-sheet">
+        <div className="sheet manifesto-sheet manifesto-sheet--text manifesto-sheet--split">
           <p className="sheet-index label">
             <span className="label-num">02</span>
             <span className="label-sep">/</span> From an idea to an address
@@ -83,16 +65,6 @@ export default function AboutPage() {
               </p>
               <TextLink href="/projects">Explore our communities</TextLink>
             </Reveal>
-          </div>
-          <div className="manifesto-plate">
-            <Parallax speed={0.1} scale={1.16}>
-              <ImageReveal
-                src="/images/palazzo.webp"
-                alt="Architectural visualisation of SLN Palazzo triplex villas with planted terraces and stone and timber finishes"
-                sizes="(max-width: 767px) 86vw, 32vw"
-                caption="Palazzo / Whitefield"
-              />
-            </Parallax>
           </div>
         </div>
       </section>
@@ -122,26 +94,6 @@ export default function AboutPage() {
             ))}
           </div>
         </div>
-      </section>
-
-      <section className="story-bottom">
-        <p className="label muted">
-          <span className="label-num">04</span>
-          <span className="label-sep">/</span> Two cities, one philosophy
-        </p>
-        <RevealText as="h2" mode="lines">
-          Rooted in Bengaluru.
-          <br />
-          Growing in Hyderabad.
-          <br />
-          <em>Always built around you.</em>
-        </RevealText>
-        <p>
-          From the privacy of your own garden to the shared life of a
-          neighbourhood, our communities are shaped by the belief that a home
-          should offer more than an address.
-        </p>
-        <TextLink href="/contact">Let&rsquo;s start a conversation</TextLink>
       </section>
 
       <ContactCTA />

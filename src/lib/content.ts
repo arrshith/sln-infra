@@ -1,11 +1,13 @@
 export const company = {
   name: "SLN Infra",
   since: 2018,
-  phone: "+91 80950 44474",
-  phoneHref: "tel:+918095044474",
+  phones: [
+    { label: "+91 80950 44474", href: "tel:+918095044474" },
+    { label: "+91 70190 13461", href: "tel:+917019013461" },
+  ],
   email: "sales@slninfra.net",
   address:
-    "6, 2nd floor, Ganesh Chambers, above City Union Bank, Vijaya Bank Colony, Dodda Banaswadi, Bengaluru, Karnataka 560043",
+    "2nd floor, Ganesh Chambers, above City Union Bank, Vijaya Bank Colony, Dodda Banaswadi, Bengaluru, Karnataka 560043",
   map: "https://www.google.com/maps/search/?api=1&query=SLN+Infra+Builders+Dodda+Banaswadi+Bengaluru",
   socials: [
     { name: "Instagram", url: "https://www.instagram.com/sln_infra_official" },
@@ -63,6 +65,16 @@ export type Project = {
   imageAlt: string;
   imageWidth: number;
   imageHeight: number;
+  /**
+   * Full-bleed backdrop for the project page's hero, when it should differ
+   * from `image` (which also feeds cards and share previews).
+   */
+  heroImage?: {
+    src: string;
+    alt: string;
+    /** 1080 × 2160 portrait plate for phones and upright tablets. */
+    mobileSrc?: string;
+  };
   /**
    * The view of this project that reads as a street elevation. Layouts that
    * place elevations side by side size each plate from these dimensions, so no
@@ -403,31 +415,31 @@ export const projects: Project[] = [
     slug: "nidhi-aura",
     name: "SLN Nidhi Aura",
     city: "Bengaluru",
-    location: "Varthur",
+    location: "Varthur, Whitefield",
     category: "3 & 4 bedroom villas",
     status: "Enquire for availability",
     stage: "ongoing",
-    headline: "Eighty-eight villas. Ten ways to live in them.",
+    headline: "Eighty-eight villas. Seven ways to live in them.",
     description:
-      "88 villas across 4.7 acres in Varthur, East Bengaluru. Three- and four-bedroom homes in Premium and Standard plans, on plots of 900 to 1,500 sq. ft., with a clubhouse, pool, parks and a multipurpose court. BMRDA approved and RERA registered.",
+      "88 villas across 5 acres in Varthur, Whitefield, Bengaluru. Three- and four-bedroom homes in Premium and Standard plans, on plots of 900 to 1,500 sq. ft., with a 12,000 sq. ft. clubhouse, pool, parks and a multipurpose court. Prices from ₹2.69 Cr* onwards, with possession in December 2027. BMRDA approved and RERA registered.",
     story: [
       "Varthur sits on the fast-growing stretch of East Bengaluru between Whitefield, Sarjapur Road and the Outer Ring Road. ITPL, EPIP Zone and the tech parks of Bellandur are close by, and the upcoming metro and the STRR add to its reach.",
-      "SLN Nidhi Aura is planned as 88 villas across 4.7 acres, laid out along 9 m wide internal roads with three entry and exit points. The clubhouse, pool and multipurpose court sit together at one end of the site, with a park and the kids’ play area beside them.",
-      "Homes come in three and four bedrooms, each in a Premium and a Standard plan, facing east, west or north. Every plan rises from a ground or stilt floor through two upper floors to a terrace, with provision for a lift serving each level.",
+      "SLN Nidhi Aura is planned as 88 villas across 5 acres, laid out along 9 m wide internal roads with three entry and exit points. The 12,000 sq. ft. clubhouse, pool and multipurpose court sit together at one end of the site, with a park and the kids’ play area beside them.",
+      "Homes come in three and four bedrooms, in Premium and Standard plans, on plots of 900, 1,200 and 1,500 sq. ft. Every plan rises from a ground or stilt floor through two upper floors to a terrace, with provision for a lift serving each level.",
     ],
     approvals: "BMRDA approved · RERA registered",
     highlights: [
       {
-        title: "Ten floor plans",
-        text: "Three- and four-bedroom villas, each in a Premium and a Standard version, on 30′ × 30′, 30′ × 40′ and 30′ × 50′ plots.",
+        title: "Seven floor plans",
+        text: "Three- and four-bedroom villas in Premium and Standard versions, on 30′ × 30′, 30′ × 40′ and 30′ × 50′ plots.",
       },
       {
-        title: "A full clubhouse",
+        title: "A 12,000 sq. ft. clubhouse",
         text: "Gym, yoga and meditation centre, steam room and sauna, snooker, table tennis, a games room, library, meeting room and party hall.",
       },
       {
         title: "Planned around green",
-        text: "Landscaped parks, sprawling lawns, a jogging track and paved pathways, with a pets park and a kids’ play area.",
+        text: "Two parks, sprawling lawns, a jogging track and paved pathways, with a pets park and a kids’ play area.",
       },
       {
         title: "Water, handled on site",
@@ -443,7 +455,15 @@ export const projects: Project[] = [
       },
     ],
     villa: { features: CATALOGUE_VILLA_FEATURES, notes: CATALOGUE_DESIGN_NOTES },
-    image: "/images/aura-5.webp",
+    image: "/images/projects/nidhi-aura/exterior-golden-hour.webp",
+    // The same widened golden-hour plate as the home hero's Aura slide.
+    heroImage: {
+      src: "/images/nidhi-aura-hero.webp",
+      // The widened plate is a sliver on an upright screen; the home hero's
+      // portrait plate keeps the whole villa in frame there.
+      mobileSrc: "/images/nidhi-aura-portrait.webp",
+      alt: "Architectural visualisation of an SLN Nidhi Aura villa at golden hour — a slate-clad facade with glass balconies, timber soffits and warm wall lights, set behind a garden wall and tree line",
+    },
     elevation: {
       src: "/images/aura-6.webp",
       width: 2400,
@@ -451,21 +471,25 @@ export const projects: Project[] = [
       alt: "Street elevation of SLN Nidhi Aura — a row of villas with stone-clad facades, planted forecourts and a shared street",
     },
     imageAlt:
-      "Architectural visualisation of SLN Nidhi Aura, with a contemporary villa framed by palms and gardens",
-    imageWidth: 2400,
-    imageHeight: 1660,
+      "Architectural visualisation of an SLN Nidhi Aura villa at golden hour — a slate-clad facade with glass balconies, timber soffits and warm wall lights",
+    imageWidth: 1310,
+    imageHeight: 1200,
     facts: [
       { label: "Community", value: "88 villas" },
-      { label: "Land area", value: "4.7 acres" },
+      { label: "Land area", value: "5 acres" },
       { label: "Homes", value: "3 & 4 BHK" },
       { label: "Plots", value: "900 to 1,500 sq. ft." },
+      { label: "Clubhouse", value: "12,000 sq. ft." },
+      { label: "Starting price", value: "₹2.69 Cr* onwards" },
+      { label: "Possession", value: "December 2027" },
     ],
+    priceFrom: { amount: 26900000, display: "₹2.69 Cr*" },
     amenities: [],
     amenityGroups: [
       {
         title: "Outdoors",
         intro:
-          "Open space runs through the plan: parks and lawns, a jogging track, and a pool and court beside the clubhouse.",
+          "Open space runs through the plan: two parks and lawns, a jogging track, and a pool and court beside the clubhouse.",
         image: {
           src: "/images/projects/nidhi-aura/aerial.webp",
           width: 1818,
@@ -480,8 +504,9 @@ export const projects: Project[] = [
               "Space for children to play, with seating close by for parents.",
           },
           {
-            title: "Landscaped parks",
-            description: "For a morning jog or an evening walk.",
+            title: "Two parks",
+            description:
+              "Each styled differently, for a morning jog or an evening stroll.",
           },
           {
             title: "Jogging track",
@@ -509,7 +534,7 @@ export const projects: Project[] = [
       {
         title: "The clubhouse",
         intro:
-          "Business, wellness and leisure under one roof, designed and maintained for everyday use.",
+          "12,000 sq. ft. of business, wellness and leisure under one roof, designed and maintained for everyday use.",
         items: [
           { title: "Gym", description: "A space to train and push your limits." },
           {
@@ -520,9 +545,18 @@ export const projects: Project[] = [
             title: "Steam room & sauna",
             description: "Warmth after a workout or a swim.",
           },
-          { title: "Snooker room" },
-          { title: "Table tennis" },
-          { title: "Games room" },
+          {
+            title: "Snooker room",
+            description: "The cue and the table, in a room of their own.",
+          },
+          {
+            title: "Table tennis",
+            description: "A fast, friendly game, any time of day.",
+          },
+          {
+            title: "Games room",
+            description: "Games for every age, and plenty of laughter.",
+          },
           {
             title: "Library",
             description: "A quiet reading room.",
@@ -539,14 +573,18 @@ export const projects: Project[] = [
       },
     ],
     specifications: CATALOGUE_SPECIFICATIONS,
+    // Confirmed by SLN (Dec 2026): 1,500 sq. ft. comes only as the two plans
+    // below — west-facing plots with a north-facing entrance — and 900 sq. ft.
+    // only in the Premium plan. The catalogue's east-facing 1,500 sq. ft. plans
+    // and the 900 sq. ft. Standard plan are not offered.
     configurations: [
       {
         id: "4bhk-premium-north-30x50",
         label: "4 BHK Premium",
         bedrooms: 4,
-        facing: "North facing",
+        facing: "North-facing entrance",
         plotSize: "30′ × 50′",
-        plots: "03 to 05 & west-facing plots",
+        plots: "West-facing plots",
         plotArea: "1,500 sq. ft.",
         superBuiltUpArea: "3,595 sq. ft.",
         floorPlan: auraPlan("4bhk-premium-north-30x50", 2410, 1242, "4 BHK Premium north-facing villa on a 30′ × 50′ plot"),
@@ -555,34 +593,12 @@ export const projects: Project[] = [
         id: "3bhk-standard-north-30x50",
         label: "3 BHK Standard",
         bedrooms: 3,
-        facing: "North facing",
+        facing: "North-facing entrance",
         plotSize: "30′ × 50′",
         plots: "West-facing plots",
         plotArea: "1,500 sq. ft.",
         superBuiltUpArea: "3,502 sq. ft.",
         floorPlan: auraPlan("3bhk-standard-north-30x50", 2416, 1242, "3 BHK Standard north-facing villa on a 30′ × 50′ plot"),
-      },
-      {
-        id: "4bhk-premium-east-30x50",
-        label: "4 BHK Premium",
-        bedrooms: 4,
-        facing: "East facing",
-        plotSize: "30′ × 50′",
-        plots: "East-facing plots",
-        plotArea: "1,500 sq. ft.",
-        superBuiltUpArea: "3,692 sq. ft.",
-        floorPlan: auraPlan("4bhk-premium-east-30x50", 2407, 1242, "4 BHK Premium east-facing villa on a 30′ × 50′ plot"),
-      },
-      {
-        id: "3bhk-standard-east-30x50",
-        label: "3 BHK Standard",
-        bedrooms: 3,
-        facing: "East facing",
-        plotSize: "30′ × 50′",
-        plots: "East-facing plots",
-        plotArea: "1,500 sq. ft.",
-        superBuiltUpArea: "3,521 sq. ft.",
-        floorPlan: auraPlan("3bhk-standard-east-30x50", 2434, 1242, "3 BHK Standard east-facing villa on a 30′ × 50′ plot"),
       },
       {
         id: "4bhk-premium-west-30x40",
@@ -638,17 +654,6 @@ export const projects: Project[] = [
         plotArea: "900 sq. ft.",
         superBuiltUpArea: "2,255 sq. ft.",
         floorPlan: auraPlan("3bhk-premium-east-30x30", 2618, 1243, "3 BHK Premium east-facing villa on a 30′ × 30′ plot"),
-      },
-      {
-        id: "3bhk-standard-east-30x30",
-        label: "3 BHK Standard",
-        bedrooms: 3,
-        facing: "East facing",
-        plotSize: "30′ × 30′",
-        plots: "81 to 88",
-        plotArea: "900 sq. ft.",
-        superBuiltUpArea: "2,130 sq. ft.",
-        floorPlan: auraPlan("3bhk-standard-east-30x30", 2666, 1243, "3 BHK Standard east-facing villa on a 30′ × 30′ plot"),
       },
     ],
     galleries: [
@@ -770,7 +775,7 @@ export const projects: Project[] = [
       height: 1776,
       alt: "SLN Nidhi Aura master plan: numbered villa plots along 9 m wide roads, with the clubhouse, pool area, multipurpose court, parks, kids’ play area, water treatment plant and STP",
       caption:
-        "Numbered plots of 1,200 and 1,500 sq. ft., plus odd sites, along 9 m wide internal roads.",
+        "Plots of 900, 1,200 and 1,500 sq. ft. along 9 m wide internal roads.",
     },
     masterPlanNotes: [
       "Three entry and exit points",
@@ -790,13 +795,13 @@ export const projects: Project[] = [
     category: "3 & 4 bedroom villas",
     status: "Enquire for availability",
     stage: "ongoing",
-    headline: "81 villas, with 46% of the land left open.",
+    headline: "88 villas, with 46% of the land left open.",
     description:
-      "81 three- and four-bedroom villas off Budigere Cross Road in East Bengaluru, with a 12,500 sq. ft. clubhouse and 46% of the property kept as open space. BDA-approved A-khata plots, RERA registered.",
+      "88 three- and four-bedroom villas across 5 acres off Budigere Cross Road, Bengaluru, on plots of 600 to 1,500 sq. ft., with a 12,500 sq. ft. clubhouse and 46% of the property kept as open space. Prices from ₹3.4 Cr*, with possession in March 2027. BDA-approved A-khata plots, RERA registered.",
     story: [
       "Budigere Cross lies midway between North and East Bengaluru, where top schools, colleges and hospitals are close at hand and the tech parks of ITPL, Whitefield and Hebbal are within reach. SLN Nidhi Palms sits here on the main road, with the International Airport about 40 minutes away.",
-      "The community is 81 villas around a 12,500 sq. ft. clubhouse, a swimming pool, two parks and a multipurpose court. Nearly half the property, 46%, is kept as open space.",
-      "The four-bedroom villas rise over three floors and a terrace: a living room with a separate dining hall below, family living areas on both upper floors, a home theatre room, and provision for a lift serving every level. Each owner holds 100% of the plot their villa stands on.",
+      "The community is 88 villas across 5 acres, around a 12,500 sq. ft. clubhouse, a swimming pool, two parks and a multipurpose court. Nearly half the property, 46%, is kept as open space.",
+      "Homes are built on plots of 600, 1,200 and 1,500 sq. ft. The four-bedroom villas rise over three floors and a terrace: a living room with a separate dining hall below, family living areas on both upper floors, a home theatre room, and provision for a lift serving every level. Each owner holds 100% of the plot their villa stands on.",
     ],
     approvals: "BDA approved “A” khata · RERA registered",
     highlights: [
@@ -838,11 +843,16 @@ export const projects: Project[] = [
     imageWidth: 2400,
     imageHeight: 1644,
     facts: [
-      { label: "Community", value: "81 villas" },
-      { label: "Homes", value: "3 & 4 BHK" },
+      { label: "Community", value: "88 villas" },
+      { label: "Land area", value: "5 acres" },
+      { label: "Plots", value: "600 to 1,500 sq. ft." },
       { label: "Open space", value: "46%" },
       { label: "Clubhouse", value: "12,500 sq. ft." },
+      { label: "Starting price", value: "₹3.4 Cr*" },
+      { label: "600 sq. ft. villas", value: "From ₹2.02 Cr*" },
+      { label: "Possession", value: "March 2027" },
     ],
+    priceFrom: { amount: 34000000, display: "₹3.4 Cr*" },
     amenities: [],
     amenityGroups: [
       {
@@ -872,7 +882,10 @@ export const projects: Project[] = [
             title: "Snooker room",
             description: "A game of snooker at the end of the day.",
           },
-          { title: "Table tennis" },
+          {
+            title: "Table tennis",
+            description: "Match wits with your opponent across the table.",
+          },
           {
             title: "Games room",
             description: "Board games for children and adults alike.",
@@ -984,6 +997,7 @@ export const projects: Project[] = [
         plotSize: "20′ × 30′",
         plots: "64 to 73",
         plotArea: "600 sq. ft.",
+        priceFrom: { amount: 20200000, display: "₹2.02 Cr*" },
         builtUpArea: "1,974 sq. ft.",
         floorPlan: palmsPlan("3bhk-east-20x30", 2397, 1150, "3 BHK east-facing villa on a 20′ × 30′ plot, with stilt parking"),
       },
@@ -1130,10 +1144,10 @@ export const projects: Project[] = [
       height: 1359,
       alt: "SLN Nidhi Palms master plan: numbered villa plots along 9.14 m wide roads, with parks, kids’ play area, multipurpose court, swimming pool, public utilities and the clubhouse",
       caption:
-        "Plots of 1,500 and 1,200 sq. ft., plus odd sites, with the amenities set together along one side.",
+        "Plots of 600, 1,200 and 1,500 sq. ft., with the amenities set together along one side.",
     },
     masterPlanNotes: [
-      "81 villas on a property on the main road",
+      "88 villas across 5 acres, on the main road",
       "46% open space",
       "Two parks, kids’ play area and multipurpose court",
       "Swimming pool and clubhouse",

@@ -2,7 +2,7 @@
 
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Arrow } from "@/components/ui";
 import { Magnetic } from "@/components/motion/primitives";
 import {
@@ -14,6 +14,56 @@ import {
   registerGsap,
 } from "@/lib/motion";
 import { PinHost } from "@/components/motion/pin-host";
+
+/** How long each project holds the hero before the next one slides in. */
+const SLIDE_MS = 7000;
+/** Matches the wipe in globals.css; after it the outgoing slide is put away. */
+const WIPE_MS = 1700;
+
+type Slide = {
+  slug: string;
+  name: string;
+  city: string;
+  alt: string;
+  /** Wide render, for desktop and any landscape screen. */
+  src: string;
+  /** Portrait (1:2) plate for phones and portrait tablets: the villa set
+   * high, roof under the header, so the copy sits over its garden and street
+   * as on desktop. */
+  mobileSrc: string;
+  /** object-position of the wide render on desktop / on tablets. */
+  pos: string;
+  posTablet: string;
+  /** Bright daylight renders need more grade behind the white headline. */
+  bright?: boolean;
+};
+
+const slides: Slide[] = [
+  {
+    slug: "nidhi-palms",
+    name: "SLN Nidhi Palms",
+    city: "Bengaluru",
+    alt: "Architectural visualisation of SLN Nidhi Palms at dusk — a contemporary villa with warm lit interiors, framed by jacaranda and bamboo",
+    src: "/images/nidhi-palms.webp",
+    mobileSrc: "/images/nidhi-palms-portrait.webp",
+    pos: "50% 62%",
+    posTablet: "54% 40%",
+  },
+  {
+    slug: "nidhi-aura",
+    name: "SLN Nidhi Aura",
+    city: "Bengaluru",
+    alt: "Architectural visualisation of an SLN Nidhi Aura villa at golden hour — a slate-clad facade with glass balconies, timber soffits and warm wall lights",
+    // The render is nearly square, so on wide screens it is set into a
+    // widened plate: the villa on the right at full height, its own sky,
+    // tree line and street carried out to the left behind the headline.
+    src: "/images/nidhi-aura-hero.webp",
+    mobileSrc: "/images/nidhi-aura-portrait.webp",
+    pos: "100% 30%",
+    posTablet: "88% 30%",
+    bright: true,
+  },
+];
 
 /**
  * The hero is staged as an architect's elevation: the drawing sheet opens from a
@@ -27,6 +77,61 @@ import { PinHost } from "@/components/motion/pin-host";
  */
 export function Hero() {
   const root = useRef<HTMLElement>(null);
+
+  /* ---- project carousel ------------------------------------------------- */
+  const [active, setActive] = useState(0);
+  const [previous, setPrevious] = useState<number | null>(null);
+  const [userPaused, setUserPaused] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [offscreen, setOffscreen] = useState(false);
+  const [tabHidden, setTabHidden] = useState(false);
+  const running = !userPaused && !hoverPaused && !offscreen && !tabHidden;
+  // Time already spent on a slide, so a pause resumes rather than restarts.
+  const spent = useRef({ index: 0, ms: 0 });
+
+  const goTo = (next: number) => {
+    if (next === active) return;
+    setPrevious(active);
+    setActive(next);
+  };
+
+  useEffect(() => {
+    if (!running) return;
+    const startedAt = performance.now();
+    const already = spent.current.index === active ? spent.current.ms : 0;
+    const timer = window.setTimeout(() => {
+      setPrevious(active);
+      setActive((active + 1) % slides.length);
+    }, Math.max(0, SLIDE_MS - already));
+    return () => {
+      window.clearTimeout(timer);
+      spent.current = { index: active, ms: already + performance.now() - startedAt };
+    };
+  }, [active, running]);
+
+  // Once the wipe has covered it, the outgoing slide is hidden and reset, so
+  // it can wipe in again from the edge next time round.
+  useEffect(() => {
+    if (previous === null) return;
+    const timer = window.setTimeout(() => setPrevious(null), WIPE_MS);
+    return () => window.clearTimeout(timer);
+  }, [previous]);
+
+  // Hold the rotation while nobody can see it.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting), {
+      threshold: 0.15,
+    });
+    io.observe(el);
+    const onVisibility = () => setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
 
   // A layout effect, not a passive one. The desktop exit pins this section,
   // and pinning wraps it in GSAP's pin-spacer. On navigation React removes the
@@ -229,14 +334,6 @@ export function Hero() {
     };
   }, []);
 
-  const mobileHero = getImageProps({
-    src: "/images/nidhi-palms-mobile.webp",
-    alt: "",
-    width: 822,
-    height: 1644,
-    sizes: "100vw",
-  }).props;
-
   return (
     // PinHost, not decoration: this hero is pinned, and a pinned element that
     // is also a component's outermost node breaks the next client-side
@@ -245,26 +342,56 @@ export function Hero() {
       <section className="hero" ref={root} aria-labelledby="hero-title">
         <div className="hero-frame">
           <div className="hero-media">
-            <picture>
-              <source
-                media="(max-width: 767px)"
-                srcSet={mobileHero.srcSet}
-                sizes="100vw"
-              />
-              {/* No `preload` here: a preload link cannot carry the <source>
-                  media condition, so it fetches the landscape crop on phones that
-                  will only ever paint the portrait one — and it competes with the
-                  real LCP image for bandwidth. `loading`/`fetchPriority` do the
-                  job correctly for both. */}
-              <Image
-                src="/images/nidhi-palms.webp"
-                alt="Architectural visualisation of SLN Nidhi Palms at dusk — a contemporary villa with warm lit interiors, framed by jacaranda and bamboo"
-                fill
-                sizes="100vw"
-                loading="eager"
-                fetchPriority="high"
-              />
-            </picture>
+            {slides.map((slide, i) => {
+              const mobile = getImageProps({
+                src: slide.mobileSrc,
+                alt: "",
+                width: 1080,
+                height: 2160,
+                sizes: "100vw",
+                // Next's dev LCP check keys images by src, and this call
+                // registers one too: left lazy, it would flag the same file
+                // the <Image> below already loads eagerly.
+                loading: "eager",
+              }).props;
+              const state =
+                i === active ? "is-active" : i === previous ? "is-previous" : "";
+              return (
+                <div
+                  key={slide.slug}
+                  className={`hero-slide ${state}`}
+                  aria-hidden={i !== active}
+                  style={
+                    {
+                      "--slide-pos": slide.pos,
+                      "--slide-pos-tablet": slide.posTablet,
+                    } as CSSProperties
+                  }
+                >
+                  <picture>
+                    <source
+                      media="(max-width: 1023px) and (orientation: portrait)"
+                      srcSet={mobile.srcSet}
+                      sizes="100vw"
+                    />
+                    {/* No `preload` here: a preload link cannot carry the
+                        <source> media condition, so it would fetch the wide
+                        plate on phones that only ever paint the portrait one.
+                        Every slide becomes the LCP candidate in turn, so all
+                        are eager; only the first is high priority. */}
+                    <Image
+                      src={slide.src}
+                      alt={slide.alt}
+                      fill
+                      sizes="100vw"
+                      loading="eager"
+                      fetchPriority={i === 0 ? "high" : "low"}
+                    />
+                  </picture>
+                  {slide.bright ? <div className="hero-slide-grade" /> : null}
+                </div>
+              );
+            })}
           </div>
           <div className="hero-shade" />
           <div className="hero-veil" />
@@ -316,18 +443,75 @@ export function Hero() {
             <span className="scroll-rule" />
             <span>Discover the SLN way</span>
           </a>
-          <Link
-            href="/projects/nidhi-palms"
-            className="hero-focus"
+          <div
+            className="hero-showcase"
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") setHoverPaused(true);
+            }}
+            onPointerLeave={() => setHoverPaused(false)}
           >
-            <span className="hero-focus-meta label">
-              In focus <span className="label-sep">/</span> Bengaluru
-            </span>
-            <span className="hero-focus-name">SLN Nidhi Palms</span>
-            <span className="hero-focus-arrow">
-              <Arrow diagonal />
-            </span>
-          </Link>
+            <div className="hero-pager" role="group" aria-label="Ongoing projects">
+              {slides.map((slide, i) => (
+                <button
+                  key={slide.slug}
+                  type="button"
+                  className="hero-pager-item"
+                  aria-label={`Show ${slide.name}`}
+                  aria-current={i === active ? "true" : undefined}
+                  onClick={() => goTo(i)}
+                >
+                  <span className="hero-pager-num">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="hero-pager-track">
+                    {i === active ? (
+                      <span
+                        key={active}
+                        className="hero-pager-fill"
+                        style={{
+                          animationDuration: `${SLIDE_MS}ms`,
+                          animationPlayState: running ? "running" : "paused",
+                        }}
+                      />
+                    ) : null}
+                  </span>
+                </button>
+              ))}
+              <button
+                type="button"
+                className="hero-pager-toggle"
+                aria-label={userPaused ? "Play project slideshow" : "Pause project slideshow"}
+                aria-pressed={userPaused}
+                onClick={() => setUserPaused((p) => !p)}
+              >
+                {userPaused ? (
+                  <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <path d="M3 1.8v8.4L10 6z" fill="currentColor" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <path d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor" />
+                  </svg>
+                )}
+              </button>
+            </div>
+
+            <Link
+              href={`/projects/${slides[active].slug}`}
+              className="hero-focus"
+              aria-live={running ? "off" : "polite"}
+            >
+              <span key={active} className="hero-focus-text">
+                <span className="hero-focus-meta label">
+                  In focus <span className="label-sep">/</span> {slides[active].city}
+                </span>
+                <span className="hero-focus-name">{slides[active].name}</span>
+              </span>
+              <span className="hero-focus-arrow">
+                <Arrow diagonal />
+              </span>
+            </Link>
+          </div>
         </div>
       </section>
     </PinHost>

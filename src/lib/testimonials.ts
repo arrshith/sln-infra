@@ -1,27 +1,14 @@
 /**
  * What people who bought from SLN say, in their own words.
  *
- * The brief asks for these to come from the company's Google reviews, and that
- * is the only thing this file will ever hold: text somebody actually wrote and
- * published under their own name. Nothing here is written for them, shortened
- * into a better pull-quote or assembled out of several reviews — a testimonial
- * is a claim about a real person's experience, and the one thing it cannot
- * survive is being improved.
+ * Hardcoded from SLN's Google reviews: paste each review into `testimonials`
+ * below exactly as it appears on Google — the reviewer's name, their stars,
+ * their words, the date and a link to the review. Nothing here is written for
+ * them, shortened into a better pull-quote or assembled out of several reviews;
+ * a testimonial is a claim about a real person's experience.
  *
- * There are two ways for real reviews to get here, and neither of them is
- * writing one:
- *
- *   1. Live, from SLN's Google Business profile. Set `GOOGLE_PLACES_API_KEY`
- *      and `GOOGLE_PLACE_ID` and `src/lib/google-reviews.ts` reads the profile
- *      at build time and daily after that. This is the intended route: reviews
- *      keep arriving, and a list pasted into a repository is stale the week
- *      after it is pasted.
- *   2. Curated, in the array below. For when the API is not wired up yet, or
- *      when SLN wants a specific set. Paste each review exactly as published.
- *
- * `resolveTestimonials()` prefers whichever is actually available, live first.
- * With neither, the homepage simply does not show the section — see
- * `src/components/home/testimonials.tsx`.
+ * The homepage shows the published ones, newest first. With none, the section
+ * is absent from the page — see `src/components/home/testimonials.tsx`.
  */
 
 export type Testimonial = {
@@ -58,10 +45,13 @@ export type ReviewProfile = {
   url: string;
 };
 
-/** Awaiting SLN. See docs/validation.md for the outstanding content list. */
+/** Paste Google reviews here, one object each, exactly as published. */
 export const testimonials: Testimonial[] = [];
 
-/** Awaiting SLN. */
+/**
+ * SLN's overall Google rating, shown beside the reviews when filled in:
+ * { rating: <average>, count: <number of reviews>, url: "<Google profile link>" }
+ */
 export const googleReviews: ReviewProfile | null = null;
 
 export function publishedTestimonials(): Testimonial[] {
@@ -93,42 +83,4 @@ export function testimonialsForProject(slug: string, limit = 2): Testimonial[] {
   return publishedTestimonials()
     .filter((entry) => entry.project === slug)
     .slice(0, limit);
-}
-
-/**
- * What the homepage should show, having asked Google first.
- *
- * Live reviews win when the feed is configured and answers, because they are
- * the current ones. The curated array is the fallback — for a deployment with
- * no API key, and for the case where the key exists but the request failed, in
- * which case falling back beats blanking a section of the homepage.
- */
-export async function resolveTestimonials(limit = 3): Promise<{
-  testimonials: Testimonial[];
-  profile: ReviewProfile | null;
-  source: "google" | "curated" | "none";
-}> {
-  const { fetchGoogleReviews } = await import("./google-reviews");
-  const live = await fetchGoogleReviews();
-
-  if (live?.testimonials.length) {
-    return {
-      testimonials: orderByNewest(live.testimonials).slice(0, limit),
-      profile: live.profile,
-      source: "google",
-    };
-  }
-
-  const curated = featuredTestimonials(limit);
-  if (curated.length) {
-    return {
-      testimonials: curated,
-      // A live rating is still worth showing even when the review texts did
-      // not come through.
-      profile: live?.profile ?? googleReviews,
-      source: "curated",
-    };
-  }
-
-  return { testimonials: [], profile: live?.profile ?? googleReviews, source: "none" };
 }

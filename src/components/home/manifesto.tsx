@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { Arrow } from "@/components/ui";
 import { RevealText, ScrollWords } from "@/components/motion/text";
-import { ImageReveal, Parallax, Reveal } from "@/components/motion/primitives";
+import { Reveal } from "@/components/motion/primitives";
 
 /**
  * After the dark hero the sheet turns to paper. This section is deliberately
- * quiet and text-led: one statement, written in as you read it, with the
- * architecture pushed out to the margin where it interrupts the measure rather
- * than illustrating it.
+ * quiet and text-led: one statement, written in as you read it. On wide
+ * screens the paragraph steps across under the headline so the type alone
+ * carries the full width of the sheet.
  */
 export function Manifesto() {
   return (
     <section className="manifesto" id="manifesto" aria-labelledby="manifesto-title">
-      <div className="sheet manifesto-sheet">
+      <div className="sheet manifesto-sheet manifesto-sheet--text">
         <p className="sheet-index label">
           <span className="label-num">01</span>
           <span className="label-sep">/</span> The SLN way
@@ -41,18 +41,6 @@ export function Manifesto() {
               Get to know SLN Infra <Arrow />
             </Link>
           </Reveal>
-        </div>
-
-        <div className="manifesto-plate">
-          <Parallax speed={0.1} scale={1.16}>
-            <ImageReveal
-              src="/images/aura-5.webp"
-              alt="Architectural visualisation of an SLN Nidhi Aura villa, its balconies opening onto planted gardens"
-              sizes="(max-width: 767px) 86vw, 32vw"
-              from="bottom"
-              caption="Nidhi Aura / Varthur"
-            />
-          </Parallax>
         </div>
       </div>
     </section>

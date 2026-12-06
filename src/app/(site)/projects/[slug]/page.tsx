@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow, ProjectCard } from "@/components/ui";
@@ -136,14 +136,32 @@ export default async function ProjectPage({
 
       <section className={`project-hero project-hero-${project.slug}`}>
         <Parallax speed={0.1} scale={1.14}>
-          <Image
-            src={project.image}
-            alt={project.imageAlt}
-            fill
-            sizes="100vw"
-            loading="eager"
-            fetchPriority="high"
-          />
+          <picture>
+            {project.heroImage?.mobileSrc ? (
+              <source
+                media="(max-width: 1023px) and (orientation: portrait)"
+                srcSet={
+                  getImageProps({
+                    src: project.heroImage.mobileSrc,
+                    alt: "",
+                    width: 1080,
+                    height: 2160,
+                    sizes: "100vw",
+                    loading: "eager",
+                  }).props.srcSet
+                }
+                sizes="100vw"
+              />
+            ) : null}
+            <Image
+              src={project.heroImage?.src ?? project.image}
+              alt={project.heroImage?.alt ?? project.imageAlt}
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
+            />
+          </picture>
         </Parallax>
         <div className="project-hero-shade" />
         <div className="project-hero-content">
@@ -225,6 +243,12 @@ export default async function ProjectPage({
         </Reveal>
         {project.approvals && (
           <p className="project-approvals label muted">{project.approvals}</p>
+        )}
+        {project.priceFrom && (
+          <p className="project-price-note">
+            *Starting prices as published by SLN Infra. Confirm current
+            pricing and availability with our team.
+          </p>
         )}
       </section>
 

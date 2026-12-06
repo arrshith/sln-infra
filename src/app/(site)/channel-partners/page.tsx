@@ -62,9 +62,13 @@ export default function ChannelPartnersPage() {
           </div>
           <div>
             <p className="label">Prefer to call</p>
-            <a className="contact-large-link" href={company.phoneHref}>
-              {company.phone}
-            </a>
+            <div className="phone-list">
+              {company.phones.map((p) => (
+                <a key={p.href} className="contact-large-link" href={p.href}>
+                  {p.label}
+                </a>
+              ))}
+            </div>
           </div>
           <div>
             <p className="label">Or write</p>
@@ -83,7 +87,9 @@ export default function ChannelPartnersPage() {
         {/* See SCRIPTING FALLBACKS in globals.css. */}
         <p className="no-script">
           To register, please call{" "}
-          <a href={company.phoneHref}>{company.phone}</a> or email{" "}
+          <a href={company.phones[0].href}>{company.phones[0].label}</a> /{" "}
+          <a href={company.phones[1].href}>{company.phones[1].label}</a> or
+          email{" "}
           <a href={`mailto:${company.email}`}>{company.email}</a>.
         </p>
 

@@ -140,7 +140,6 @@ export function editablePaths(projectSlugs: string[]): {
     { path: "/about", label: "About" },
     { path: "/contact", label: "Contact" },
     { path: "/careers", label: "Careers" },
-    { path: "/blog", label: "Journal" },
     { path: "/channel-partners", label: "Channel partners" },
   ];
 }

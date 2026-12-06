@@ -11,8 +11,7 @@ import { DUR, EASE, STAGGER, prefersReducedMotion, registerGsap } from "@/lib/mo
 
 const links = [
   { href: "/projects", label: "Our projects" },
-  { href: "/about", label: "Our story" },
-  { href: "/blog", label: "Journal" },
+  { href: "/about", label: "About us" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -260,7 +259,11 @@ export function Navigation() {
         </nav>
         <div className="mobile-menu-bottom">
           <p>Space to live. Room to belong.</p>
-          <a href={company.phoneHref}>{company.phone}</a>
+          {company.phones.map((p) => (
+            <a key={p.href} href={p.href}>
+              {p.label}
+            </a>
+          ))}
           <a href={`mailto:${company.email}`}>{company.email}</a>
         </div>
       </dialog>

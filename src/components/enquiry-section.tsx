@@ -74,9 +74,13 @@ export function EnquirySection({
           <div className="enquire-direct">
             <div>
               <p className="label label-light">Call us</p>
-              <a className="enquire-link" href={company.phoneHref}>
-                {company.phone}
-              </a>
+              <div className="phone-list">
+                {company.phones.map((p) => (
+                  <a key={p.href} className="enquire-link" href={p.href}>
+                    {p.label}
+                  </a>
+                ))}
+              </div>
             </div>
             <div>
               <p className="label label-light">Write to us</p>

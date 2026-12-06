@@ -99,10 +99,8 @@ it is the section.
 ## Content and source material
 
 - `src/lib/content.ts`: project facts, company details and shared copy.
-- `src/lib/testimonials.ts`: what the homepage testimonials resolve to, and the
-  curated fallback list.
-- `src/lib/google-reviews.ts`: the live feed from SLN's Google Business
-  profile. Server-side only.
+- `src/lib/testimonials.ts`: the homepage reviews, hardcoded from SLN's Google
+  profile.
 - `src/app/globals.css`: design tokens, layouts and motion.
 - `public/images`: optimized original assets.
 - `public/fonts`: local WOFF2 fonts and licenses.
@@ -168,35 +166,28 @@ The route enforces same-origin requests, JSON content type, a 16 KiB size cap, f
 
 ## Testimonials
 
-The homepage reviews come from SLN's own Google Business profile. Set both, for
-the build:
+The homepage reviews are hardcoded in `src/lib/testimonials.ts`, copied from
+SLN's Google profile. There is no API call and nothing to configure. To add a
+review, paste it into the `testimonials` array exactly as published:
 
-```dotenv
-GOOGLE_PLACES_API_KEY=your-key   # Places API (New) enabled, key restricted
-GOOGLE_PLACE_ID=ChIJ...          # SLN Infra's place
+```ts
+{
+  id: "reviewer-name-2026-05",
+  quote: "The review text, word for word.",
+  author: "Name as shown on Google",
+  rating: 5,
+  postedAt: "2026-05-14",
+  url: "https://maps.app.goo.gl/...", // link to the review, if available
+  published: true,
+},
 ```
 
-Neither has a `NEXT_PUBLIC_` prefix, so the key is never inlined into the
-browser bundle; `src/lib/google-reviews.ts` is imported only by a server
-component. Google returns at most five reviews; the section shows the three most
-recent. The response is cached for a day — Google's Places policy permits up to
-thirty — so the homepage stays prerendered and a new review appears within a
-day of being written.
-
-Nothing is edited on the way through. The reviewer's own words are used in
-preference to Google's translation of them, the review is attributed by name,
-and it links back to the review on Google so a visitor can check it. Reviews
-without text, or without an author, are dropped rather than shown as anonymous
-quotes. That is both the honest reading and what Google's policy requires.
-
-Without the two variables — or if the API fails — the curated list in
-`src/lib/testimonials.ts` is used instead; with that empty too, the section
-renders nothing at all rather than an empty panel. To curate by hand, paste each
-review into that array exactly as published, with `published: true`.
-
-To find the place id, search for the business with the Places API, or use
-Google's Place ID finder. Restrict the key to the Places API and to your
-deployment's servers.
+Nothing is edited: the reviewer's own words, attributed by name. Set
+`published: false` to hide one without deleting it. The section shows up to
+ten, newest first, in an auto-sliding row (three per view on desktop, two on
+tablets, one on phones). Fill in `googleReviews` in the same file to show the
+overall Google rating beside them. With no published reviews the section is
+not rendered.
 
 ## Deployment
 

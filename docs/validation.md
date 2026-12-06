@@ -220,6 +220,10 @@ company wrote for itself. Ordering is newest first and nothing else.
 Until both are set the section is silent. Pasting reviews into
 `src/lib/testimonials.ts` is the alternative and needs no credentials.
 
+**Superseded, 6 December 2026:** SLN chose to hardcode reviews instead. The
+Places API feed (`src/lib/google-reviews.ts`), its environment variables and
+its tests were removed; `src/lib/testimonials.ts` is now the only source.
+
 ## Inline enquiry and testimonials — 18 September 2026
 
 ### What changed

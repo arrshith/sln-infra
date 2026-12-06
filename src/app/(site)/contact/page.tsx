@@ -51,9 +51,13 @@ export default async function ContactPage({
         >
           <div>
             <p className="label">Give us a call</p>
-            <a className="contact-large-link" href={company.phoneHref}>
-              {company.phone}
-            </a>
+            <div className="phone-list">
+              {company.phones.map((p) => (
+                <a key={p.href} className="contact-large-link" href={p.href}>
+                  {p.label}
+                </a>
+              ))}
+            </div>
           </div>
           <div>
             <p className="label">Write to us</p>
@@ -96,7 +100,9 @@ export default async function ContactPage({
             globals.css for why this is a class and not a `<noscript>`. */}
         <p className="no-script">
           To enquire, please call{" "}
-          <a href={company.phoneHref}>{company.phone}</a> or email{" "}
+          <a href={company.phones[0].href}>{company.phones[0].label}</a> /{" "}
+          <a href={company.phones[1].href}>{company.phones[1].label}</a> or
+          email{" "}
           <a href={`mailto:${company.email}`}>{company.email}</a>.
         </p>
         <EnquiryForm

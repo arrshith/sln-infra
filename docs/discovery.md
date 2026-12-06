@@ -26,8 +26,8 @@ An older site at `slninfra.net` links to `.com` but reports different project co
 
 | Project            | Place                            | Facts retained                                                                                      |
 | ------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------- |
-| SLN Nidhi Aura     | Varthur, Bengaluru               | 88 villas; 4.7 acres; 3/4 bedrooms; original gallery, master plan and published amenities.          |
-| SLN Nidhi Palms    | Budigere Cross, Bengaluru        | 81 villas; 5 acres; 3/4 bedrooms; private gardens; smart-home provisions; Vaastu-compliant layouts. |
+| SLN Nidhi Aura     | Varthur, Whitefield, Bengaluru   | 88 villas; 5 acres; 3/4 bedrooms; original gallery, master plan and published amenities.          |
+| SLN Nidhi Palms    | Budigere Cross, Bengaluru        | 88 villas; 5 acres; 3/4 bedrooms; private gardens; smart-home provisions; Vaastu-compliant layouts. |
 | SLN Sundaram Palms | Bongloor, Hyderabad              | 40 villas; 2 acres; 4 bedrooms; spacious layouts and premium finishes.                              |
 | SLN Palazzo        | Whitefield, Bengaluru            | 52 triplex villas; 4 bedrooms; sold out; clubhouse, fitness, play, community hall and gardens.      |
 | SLN Vogue          | Varthur, Bengaluru               | 58 villas; 3.7 acres; 4 bedrooms; 8,000 sq. ft. clubhouse.                                          |
@@ -82,29 +82,31 @@ families, furnished interiors beside plans) are stock imagery and are not used.
 The Nidhi Palms interior photographs show furnished rooms; furniture and décor
 are not in the specification and the gallery says so.
 
-### Open questions for SLN
+### Answers from SLN (December 2026)
 
-- **Nidhi Palms land area.** p. 11 says a "4.624-acre enclave"; p. 12 (and the
-  Aura brochure's Palms page) says "5 acres". No acreage is shown until confirmed.
-- **Nidhi Palms minimum plot.** p. 11 says every villa sits on a "minimum
-  1500 sq. ft. plot", but pp. 39–44 publish 1,200 and 600 sq. ft. plots. The
-  minimum-plot claim is not used.
-- **Nidhi Palms locality name.** p. 11 places the project in "Cheemasandra"; the
-  site address is Shivagiri Nagar, Budigere Cross Road, and the RERA certificate
-  gives Byappanahalli Village, Bidarahalli Hobli. The site uses Budigere Cross.
-- **Nidhi Palms plans cover 66 of 81 plots.** Plots 11–19, 22–39, 42–59, 61–63,
-  64–73 and 74–81 have published plans; the remaining (odd) sites do not.
+SLN answered the open questions below; the site follows these answers over the
+catalogues where the two differ.
+
+- **Nidhi Palms:** 88 villas on 5 acres at Budigere Cross, Bengaluru. Plots from
+  600 sq. ft., with plans for 600, 1,200 and 1,500 sq. ft. Prices from
+  ₹3.4 Cr*, and from ₹2.02 Cr* for the 600 sq. ft. villas. Clubhouse
+  12,500 sq. ft. Possession March 2027.
+- **Nidhi Aura:** 88 villas on 5 acres at Varthur, Whitefield, Bengaluru. Plots
+  from 900 sq. ft. Plans for 900 sq. ft. (Premium only), 1,200 and 1,500 sq. ft.;
+  1,500 sq. ft. is only the two plans on west-facing plots with a north-facing
+  entrance. Prices from ₹2.69 Cr* onwards. Clubhouse 12,000 sq. ft. Connectivity
+  as drive times only. Possession December 2027.
+- **Amenities:** every amenity in each brochure is listed. For Aura that means
+  "Two parks", as the brochure prints it (the master plan labels three).
+
+### Still open
+
+- **Nidhi Palms locality name.** The site uses Budigere Cross, as confirmed; the
+  RERA certificate gives Byappanahalli Village, Bidarahalli Hobli.
+- **Nidhi Palms plot numbers.** The plans cover 66 plots and the master plan
+  numbers 81; SLN gives the community as 88 villas.
 - **Nidhi Palms clubhouse name.** The Aura brochure (p. 10) calls it the "Coco
   Grove Clubhouse"; the Palms brochure does not. The name is not used.
-- **Nidhi Aura parks.** p. 16 says "2 parks"; the master plan labels Parks 1, 2
-  and 3. The site says "landscaped parks" without a count.
-- **Nidhi Aura 1,500 sq. ft. plans.** Four 30′ × 50′ configurations are listed,
-  but the master plan marks only plots 3–5 as 1,500 sq. ft. The two "north
-  facing" plans give their plots as "west facing plots" (and "03 to 05 & west
-  facing plots"). Shown as printed; needs SLN to confirm.
-- **Nidhi Aura 900 sq. ft. plots.** Plots 81–88 are 30′ × 30′ / 900 sq. ft. in
-  the plans but coloured as odd sites on the master plan, whose legend has no
-  900 sq. ft. category.
 - **Nidhi Aura plot ownership.** The "100% plot ownership" page in the Aura
   brochure (p. 32) says "when you choose a villa at Nidhi Palms" — a copy
   error. Plot ownership is not claimed for Aura until confirmed.
@@ -114,6 +116,5 @@ are not in the specification and the gallery says so.
   shows the brochure address for visits.
 - **Area terms.** Palms publishes built-up area; Aura publishes super built-up
   area. Each is shown under its own term and the two are not comparable.
-- **Not supplied for either project:** prices, measured distances (only drive
-  times), clubhouse size for Aura, possession dates, and a brochure small enough
-  to offer as a download (27 MB and 32 MB).
+- **Not supplied:** measured distances (only drive times), and a brochure small
+  enough to offer as a download (27 MB and 32 MB).

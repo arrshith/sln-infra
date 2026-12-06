@@ -39,7 +39,7 @@ export function EnquiryForm({
   deliveryEnabled?: boolean;
   source?: LeadFormId;
   variant?: "customer" | "channel_partner";
-  /** For the popup: drops the message field and makes email optional. */
+  /** For the popup: drops the message field. */
   compact?: boolean;
 }) {
   const partner = variant === "channel_partner";
@@ -219,7 +219,7 @@ export function EnquiryForm({
           </div>
           <div className="form-field form-field-full">
             <label htmlFor="email">
-              Email address {compact ? <span>(optional)</span> : "*"}
+              Email address <span>(optional)</span>
             </label>
             <input
               id="email"
@@ -227,7 +227,6 @@ export function EnquiryForm({
               type="email"
               autoComplete="email"
               placeholder="you@example.com"
-              required={!compact}
               maxLength={254}
             />
           </div>
@@ -312,7 +311,8 @@ export function EnquiryForm({
         {deliveryEnabled === false
           ? "Nothing is sent until you open and send the email. Prefer to talk?"
           : "Your details are used to respond to your enquiry. Prefer to talk?"}{" "}
-        <a href={company.phoneHref}>{company.phone}</a>
+        <a href={company.phones[0].href}>{company.phones[0].label}</a> /{" "}
+        <a href={company.phones[1].href}>{company.phones[1].label}</a>
       </p>
       {state === "error" && (
         <div
@@ -341,8 +341,8 @@ export function EnquiryForm({
             Open email draft <Arrow diagonal />
           </a>
           <p className="form-help">
-            If no email app opens, email {company.email} or call {company.phone}
-            .
+            If no email app opens, email {company.email} or call{" "}
+            {company.phones.map((p) => p.label).join(" / ")}.
           </p>
         </div>
       )}

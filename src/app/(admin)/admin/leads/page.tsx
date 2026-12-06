@@ -109,8 +109,12 @@ function LeadRow({ group }: { group: LeadGroup }) {
             <a href={`tel:${original.phone.replace(/\s+/g, "")}`}>
               {original.phone}
             </a>
-            <span aria-hidden="true"> · </span>
-            <a href={`mailto:${original.email}`}>{original.email}</a>
+            {original.email ? (
+              <>
+                <span aria-hidden="true"> · </span>
+                <a href={`mailto:${original.email}`}>{original.email}</a>
+              </>
+            ) : null}
           </p>
         </div>
         <div className="admin-lead-meta">

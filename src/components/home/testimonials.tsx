@@ -1,7 +1,12 @@
 import { Arrow } from "@/components/ui";
 import { Reveal } from "@/components/motion/primitives";
 import { RevealText } from "@/components/motion/text";
-import { resolveTestimonials, type Testimonial } from "@/lib/testimonials";
+import {
+  featuredTestimonials,
+  googleReviews,
+  type Testimonial,
+} from "@/lib/testimonials";
+import { VoicesSlider } from "./voices-slider";
 
 /**
  * The reviews, set as testimony rather than as marketing.
@@ -13,19 +18,16 @@ import { resolveTestimonials, type Testimonial } from "@/lib/testimonials";
  * The restraint is the point. A review is only worth anything if it looks like
  * the company did not touch it.
  *
- * The reviews come from SLN's Google Business profile where that is configured,
- * and from the curated list otherwise; `resolveTestimonials` decides. This is a
- * server component, which is what keeps the Places API key on the server — do
- * not add "use client" to this file.
+ * The reviews are hardcoded in `src/lib/testimonials.ts`, copied from SLN's
+ * Google profile. Only the slider that moves them is a client component.
  *
  * It renders nothing at all until real reviews exist. An empty-state panel
  * would be worse than the section's absence here — the homepage is not a place
  * to announce what SLN has not supplied yet — and inventing filler quotes was
  * never an option. See `src/lib/testimonials.ts`.
  */
-export async function Testimonials() {
-  const { testimonials: items, profile: googleReviews } =
-    await resolveTestimonials();
+export function Testimonials() {
+  const items = featuredTestimonials(10);
   if (!items.length) return <NothingToShowYet />;
 
   return (
@@ -37,7 +39,7 @@ export async function Testimonials() {
       <div className="sheet voices-head">
         <div>
           <p className="sheet-index label">
-            <span className="label-num">05</span>
+            <span className="label-num">04</span>
             <span className="label-sep">/</span> In their words
           </p>
           <RevealText
@@ -87,13 +89,13 @@ export async function Testimonials() {
           card would break the rows they share. `data-stagger` is how `Reveal`
           is told to animate the children instead of the block. */}
       <Reveal className="sheet">
-        <ul className="voices-grid">
+        <VoicesSlider count={items.length}>
           {items.map((entry, i) => (
             <li key={entry.id} data-stagger>
               <Quote entry={entry} index={i} />
             </li>
           ))}
-        </ul>
+        </VoicesSlider>
       </Reveal>
     </section>
   );
@@ -114,7 +116,7 @@ function NothingToShowYet() {
     <section className="voices-empty section-pad" aria-hidden="true">
       <div className="sheet">
         <p className="label muted">
-          <span className="label-num">05</span>
+          <span className="label-num">04</span>
           <span className="label-sep">/</span> In their words
         </p>
         <p className="voices-empty-note">
@@ -123,10 +125,9 @@ function NothingToShowYet() {
           development only.
         </p>
         <p className="voices-empty-note muted">
-          Either set <code>GOOGLE_PLACES_API_KEY</code> and{" "}
-          <code>GOOGLE_PLACE_ID</code> to read SLN&rsquo;s Google profile, or add
-          reviews to <code>src/lib/testimonials.ts</code>. Both are described in
-          the README under Testimonials.
+          Paste SLN&rsquo;s Google reviews into{" "}
+          <code>src/lib/testimonials.ts</code>, exactly as published. See the
+          README under Testimonials.
         </p>
       </div>
     </section>
@@ -138,7 +139,7 @@ function Quote({ entry, index }: { entry: Testimonial; index: number }) {
     <figure className="voice">
       <div className="voice-head">
         <p className="label muted voice-index">
-          <span className="label-num">{`0${index + 1}`}</span>
+          <span className="label-num">{String(index + 1).padStart(2, "0")}</span>
         </p>
         {entry.rating && <Stars rating={entry.rating} />}
       </div>

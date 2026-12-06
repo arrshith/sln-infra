@@ -205,14 +205,12 @@ test("server rejects invalid enquiries and reports actual delivery outcomes", as
     website: "",
   };
   expect(validateEnquiry({ ...input, consent: false })).toHaveProperty("error");
-  // Email is optional only in the popup, and must still be valid if given.
-  expect(validateEnquiry({ ...input, email: "" })).toHaveProperty("error");
+  // Email is optional on every form, and must still be valid if given.
+  expect(validateEnquiry({ ...input, email: "" })).toHaveProperty("data");
   expect(
     validateEnquiry({ ...input, email: "", source: "popup" }),
   ).toHaveProperty("data");
-  expect(
-    validateEnquiry({ ...input, email: "nope", source: "popup" }),
-  ).toHaveProperty("error");
+  expect(validateEnquiry({ ...input, email: "nope" })).toHaveProperty("error");
   expect(
     validateEnquiry({ ...input, project: "invented-project" }),
   ).toHaveProperty("error");
@@ -440,7 +438,7 @@ test("nav links answer a hover with a state, not only a movement", async ({
   page,
 }) => {
   await page.goto("/");
-  const link = page.locator(".desktop-nav .nav-link", { hasText: "Our story" });
+  const link = page.locator(".desktop-nav .nav-link", { hasText: "About us" });
 
   const ruleWidth = async () =>
     link.evaluate((el) => {
@@ -592,42 +590,6 @@ test.describe("pinned sections and client-side navigation", () => {
       await expect(page.locator("main h1")).toBeVisible();
     }
   });
-});
-
-/**
- * A frame whose proportions are invented rather than taken from the picture is
- * how this site has twice lost the architecture it was showing: `cover` scales
- * the render to fill the box and silently discards whatever does not fit. The
- * elevation strip lost its rooflines that way; the clay plate lost 46% of the
- * villa. Ratios are checked against the file, not eyeballed.
- */
-test("image plates are shaped by their pictures, not the other way round", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const frame = page.locator(".clay-plate .parallax");
-  await frame.scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => {
-    const img = document.querySelector<HTMLImageElement>(".clay-plate img");
-    return !!img && img.complete && img.naturalWidth > 0;
-  });
-
-  const plate = await page.evaluate(() => {
-    const box = document.querySelector<HTMLElement>(".clay-plate .parallax")!;
-    const img = document.querySelector<HTMLImageElement>(".clay-plate img")!;
-    const r = box.getBoundingClientRect();
-    return {
-      frameRatio: r.width / r.height,
-      sourceRatio: img.naturalWidth / img.naturalHeight,
-      // The arch has to be on the box that clips, not on the figure inside it:
-      // the figure is scaled up for the parallax pan and its own corners are
-      // pushed outside the aperture, taking the curve with them.
-      radiusOnAperture: getComputedStyle(box).borderRadius,
-    };
-  });
-
-  expect(Math.abs(plate.frameRatio - plate.sourceRatio)).toBeLessThan(0.02);
-  expect(plate.radiusOnAperture).not.toBe("0px");
 });
 
 /**

@@ -25,8 +25,8 @@ export default function PrivacyPage() {
       </p>
       <h2>Information you choose to share</h2>
       <p>
-        The enquiry form asks for your name, phone number and email address,
-        with an optional project preference and message. These details are
+        The enquiry form asks for your name and phone number, with an optional
+        email address, project preference and message. These details are
         intended to help SLN Infra respond to your enquiry. Please do not
         include sensitive personal information in your message.
       </p>

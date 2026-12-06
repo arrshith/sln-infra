@@ -55,12 +55,12 @@ export default function RootLayout({
     url: siteUrl,
     logo: `${siteUrl}/images/sln-logo.webp`,
     foundingDate: "2018",
-    telephone: "+918095044474",
+    telephone: company.phones.map((p) => p.href.replace("tel:", "")),
     email: company.email,
     address: {
       "@type": "PostalAddress",
       streetAddress:
-        "6, 2nd floor, Ganesh Chambers, Vijaya Bank Colony, Dodda Banaswadi",
+        "2nd floor, Ganesh Chambers, Vijaya Bank Colony, Dodda Banaswadi",
       addressLocality: "Bengaluru",
       addressRegion: "Karnataka",
       postalCode: "560043",

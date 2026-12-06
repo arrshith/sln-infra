@@ -2,7 +2,6 @@ import { Hero } from "@/components/home/hero";
 import { Manifesto } from "@/components/home/manifesto";
 import { ProjectIndex } from "@/components/home/project-index";
 import { AfterDark } from "@/components/home/after-dark";
-import { Principles } from "@/components/home/principles";
 import { Testimonials } from "@/components/home/testimonials";
 import { EnquirySection } from "@/components/enquiry-section";
 import { pageMetadata, resolveMetadata } from "@/lib/metadata";
@@ -20,15 +19,14 @@ export async function generateMetadata() {
 
 /**
  * The homepage is written as a sequence of visual worlds rather than a stack of
- * components: dusk, paper, ink, night, warm paper, testimony, dusk again. No
+ * components: dusk, paper, ink, night, testimony, dusk again. No
  * two consecutive sections share a background, a layout or a way of moving,
  * which is what keeps a long scroll feeling composed instead of repetitive.
  *
  * The page closes on the form itself rather than on a link to one. The reviews
  * sit immediately before it, where the last thing read before enquiring is
  * somebody else's account of having done so. That section renders nothing until
- * real reviews exist, and when it does the clay field runs straight into the
- * dusk photograph as it did before.
+ * real reviews exist.
  */
 export default function Home() {
   return (
@@ -37,7 +35,6 @@ export default function Home() {
       <Manifesto />
       <ProjectIndex />
       <AfterDark />
-      <Principles />
       <Testimonials />
       <EnquirySection
         source="homepage"

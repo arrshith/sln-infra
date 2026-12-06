@@ -39,6 +39,7 @@ export function Gallery({
 
   if (!category) return null;
   const images = category.items;
+  const frames = layout(images.map((image) => image.width / image.height));
 
   function close() {
     dialog.current?.close();
@@ -83,7 +84,8 @@ export function Gallery({
             key={image.src}
             // A wide picture takes the full measure, landscape ones pair up,
             // and portrait photographs run three to a row.
-            data-span={span(image.width / image.height)}
+            data-span={frames[i].span}
+            data-col={frames[i].col}
           >
             <button
               className="gallery-image"
@@ -100,7 +102,11 @@ export function Gallery({
                 src={image.src}
                 alt={image.alt}
                 fill
-                sizes="(max-width: 767px) 100vw, 50vw"
+                sizes={
+                  frames[i].span === "full"
+                    ? "100vw"
+                    : "(max-width: 767px) 100vw, 50vw"
+                }
                 loading="lazy"
               />
               <span className="project-open">
@@ -170,4 +176,26 @@ export function Gallery({
 function span(ratio: number) {
   if (ratio > 1.9) return "full";
   return ratio < 0.9 ? "third" : "half";
+}
+
+/**
+ * Places each frame. Landscape frames pair up left and right; one left without
+ * a partner — the fifth of five, or a category with a single picture — takes
+ * the full measure rather than sitting beside an empty half of the page.
+ */
+function layout(ratios: number[]) {
+  const spans = ratios.map(span);
+  let right = false;
+  return spans.map((s, i) => {
+    if (s !== "half") {
+      right = false;
+      return { span: s, col: undefined };
+    }
+    if (!right && spans[i + 1] !== "half") {
+      return { span: "full" as const, col: undefined };
+    }
+    const col = right ? ("right" as const) : ("left" as const);
+    right = !right;
+    return { span: s, col };
+  });
 }
