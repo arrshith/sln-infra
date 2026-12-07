@@ -20,6 +20,8 @@ export type Testimonial = {
   author: string;
   /** e.g. "Homeowner, Nidhi Aura" — only if the reviewer says so themselves. */
   role?: string;
+  /** Google marks the reviewer as a Local Guide. */
+  localGuide?: boolean;
   /** Stars given, out of five. */
   rating?: 1 | 2 | 3 | 4 | 5;
   /** ISO date the review was posted. */
@@ -45,8 +47,117 @@ export type ReviewProfile = {
   url: string;
 };
 
-/** Paste Google reviews here, one object each, exactly as published. */
-export const testimonials: Testimonial[] = [];
+/**
+ * Copied from SLN's Google listings on 2026-12-07. Google shows only a relative
+ * date ("3 months ago"), so `postedAt` is that converted to a month as of the
+ * copy date: approximate, used for ordering only, never displayed.
+ */
+export const testimonials: Testimonial[] = [
+  {
+    id: "mistar-nidhi-palms",
+    author: "Mistar",
+    rating: 5,
+    postedAt: "2026-09",
+    project: "nidhi-palms",
+    quote:
+      "I had a great experience with SLN Nidhi Palms. The project is well planned, with a peaceful environment and good connectivity to nearby schools, offices, and essential amenities. The staff was professional, friendly, and transparent throughout the process, making everything smooth and hassle-free. The layout and overall development look promising, making it a good choice for both investment and future living. Overall, I would definitely recommend SLN Nidhi Palms to anyone looking for a quality residential project.",
+    published: true,
+  },
+  {
+    // Same reviewer as above, near-identical wording. Two of them side by
+    // side read as copy-paste, which costs every other review its credibility.
+    id: "mistar-nidhi-aura",
+    author: "Mistar",
+    rating: 5,
+    postedAt: "2026-09",
+    project: "nidhi-aura",
+    quote:
+      "SLN Nidhi Aura is a well-planned residential project with a peaceful atmosphere and excellent location. The layout is clean and thoughtfully designed, with good connectivity to major roads, schools, hospitals, and other daily conveniences. The team was professional, responsive, and transparent throughout the process. It looks like a great option for both homebuyers and investors. Overall, I had a positive experience and would recommend SLN Nidhi Aura to anyone looking for a quality property.",
+    published: false,
+  },
+  {
+    id: "direndra-gautam",
+    author: "Direndra Gautam",
+    rating: 5,
+    postedAt: "2026-08",
+    project: "nidhi-aura",
+    quote:
+      "SLN Nidhi Aura exceeded my expectations. The amenities are well planned, the location is convenient, and the team was transparent throughout the process. Great value for money.",
+    published: true,
+  },
+  {
+    id: "suddala-abhishek",
+    author: "SUDDALA ABHISHEK",
+    rating: 5,
+    postedAt: "2026-08",
+    quote:
+      "The project offers a premium feel with modern architecture and quality design. The sales team was professional and explained everything clearly",
+    published: true,
+  },
+  {
+    id: "palesh-kumar",
+    author: "Palesh Kumar. G.B",
+    rating: 5,
+    postedAt: "2026-05",
+    project: "nidhi-aura",
+    quote:
+      "SLN Nidhi Aura looks like a very promising new project. The planning and design are modern, with good attention to ventilation and space utilization. The engineering approach and construction quality appear solid so far. The staff has been very professional, responsive, and helpful in explaining all details clearly. Overall, a great first impression.",
+    published: true,
+  },
+  {
+    id: "nandini-h",
+    author: "Nandini h Nandini h",
+    rating: 5,
+    postedAt: "2026-05",
+    quote:
+      "I had a good experience with SLN Projects. The team is professional, responsive, and explains project details clearly. However, improving process clarity and providing more consistent updates would make the experience even better.",
+    published: true,
+  },
+  {
+    id: "tanveer-sharif",
+    author: "Tanveer Sharif",
+    localGuide: true,
+    rating: 5,
+    postedAt: "2025-12",
+    project: "nidhi-palms",
+    quote:
+      "Good experience visiting SLN Nidhi Palms. I liked The open layout and premium design. The construction looks solid, and the villas are well-designed and spacious",
+    published: true,
+  },
+  {
+    id: "prasad-putla",
+    author: "Prasad Putla",
+    rating: 5,
+    postedAt: "2025-12",
+    project: "nidhi-palms",
+    quote:
+      "SLN Nidhi Palms is one of the best Villa Community project in Budigere cross & close to Old Medras Road, Bglr\nQuality 👌\nStructure 👌\nModel/Design👌\nAmenities 👌\nLocation 👌\nPrice very affordable ✅\nWill be highly recommendable for people whomever is looking to upgrade from Apt to Villa, having budget of ₹2.20 to ₹3.80Cr for Spacious Villa.",
+    published: true,
+  },
+  {
+    // Posted on the Nidhi Palms listing.
+    id: "kamanchi-rakesh",
+    author: "kamanchi rakesh",
+    rating: 5,
+    postedAt: "2025-12",
+    project: "nidhi-palms",
+    quote:
+      "this project has a mix of luxury and nature. Spacious balconies, big windows, and greenery all around – it’s a refreshing change from city living",
+    published: true,
+  },
+  {
+    // Posted on the Nidhi Palms listing.
+    id: "anmol-bhardwaj",
+    author: "Anmol Bhardwaj",
+    localGuide: true,
+    rating: 5,
+    postedAt: "2025-12",
+    project: "nidhi-palms",
+    quote:
+      "The villa stands out with its quality construction, high-end details, and a big balconies that's perfect for morning coffee!",
+    published: true,
+  },
+];
 
 /**
  * SLN's overall Google rating, shown beside the reviews when filled in:

@@ -959,9 +959,11 @@ em {
   overflow: hidden;
 }
 
+/* Overscan only as much as the pointer parallax travels (±0.8% x, ±0.6% y);
+   every extra percent is zoom, and the renders have none to spare. */
 .hero-media {
   position: absolute;
-  inset: -3%;
+  inset: -1%;
   will-change: transform;
 }
 
@@ -3714,6 +3716,12 @@ em {
   flex-wrap: wrap;
 }
 
+/* Stacked above its heading, not in a margin column, so it must not pin:
+   sticky, it slid down over the heading and lede on scroll. */
+.voices-head .sheet-index {
+  position: static;
+}
+
 .voices-title {
   margin-top: clamp(16px, 2.2vw, 28px);
   font-size: var(--t-section);
@@ -3827,15 +3835,20 @@ em {
   margin-top: clamp(28px, 3.4vw, 44px);
 }
 
+/* Nine positions on a phone outrun the width, so the bars give up length
+   before the row gives up the arrows. */
 .voices-dots {
   display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
   gap: 4px;
 }
 
 /* A 24px target around a short bar: big enough to tap, quiet enough to read
    as a position marker rather than a row of buttons. */
 .voices-dot {
-  width: 30px;
+  flex: 0 1 30px;
+  min-width: 10px;
   height: 24px;
   padding: 0;
   border: 0;
@@ -3862,6 +3875,7 @@ em {
 
 .voices-arrows {
   display: flex;
+  flex: none;
   gap: 10px;
 }
 
@@ -3910,16 +3924,29 @@ em {
   margin-bottom: 14px;
 }
 
-.voice-index {
+.voice-project {
   margin: 0;
+  text-align: right;
 }
+
+/* `pre-line` keeps a reviewer's own line breaks (one review is a checklist)
+   while still collapsing stray spaces. */
 .voice-quote {
-  margin: 0 0 16px;
+  margin: 0 0 20px;
   font-family: var(--font-serif), serif;
   font-size: clamp(1.1rem, 1.55vw, 1.45rem);
   line-height: 1.38;
   letter-spacing: -0.015em;
   text-wrap: pretty;
+  white-space: pre-line;
+}
+
+/* The longest reviews step down one size, so a ninety-word review and a
+   twenty-word one still read as the same row. */
+.voice-quote[data-long="true"] {
+  font-size: clamp(1rem, 1.2vw, 1.14rem);
+  line-height: 1.5;
+  letter-spacing: -0.008em;
 }
 
 .voice-quote::before {
@@ -3938,9 +3965,33 @@ em {
 
 .voice-by {
   display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The initial is set in the serif, in clay on a faint clay ground: an
+   attribution mark, not a stand-in profile picture. */
+.voice-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--clay) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--clay) 28%, transparent);
+  color: var(--clay);
+  font-family: var(--font-serif), serif;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.voice-who {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 4px;
+  min-width: 0;
 }
 
 .voice-author {
@@ -4611,13 +4662,28 @@ em {
     position: relative;
     display: block;
     grid-area: thumb;
-    height: clamp(180px, 40vw, 260px);
+    aspect-ratio: 3 / 2;
     margin-top: 16px;
     overflow: hidden;
   }
 
   .index-thumb img {
     object-fit: cover;
+  }
+
+  /* The two renders that are not landscape get a frame closer to their own
+     shape, aimed so roof and street both stay in: Aura is near-square, Vogue
+     a 2:3 portrait. */
+  .index-thumb-nidhi-aura {
+    aspect-ratio: 6 / 5;
+  }
+
+  .index-thumb-nidhi-aura img {
+    object-position: 50% 20%;
+  }
+
+  .index-thumb-vogue {
+    aspect-ratio: 4 / 5;
   }
 
   .index-row[data-dim="true"] {

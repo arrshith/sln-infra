@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 /** How long each position holds before the row moves on. */
-const INTERVAL_MS = 6000;
+const INTERVAL_MS = 3000;
 
 /**
  * The review row, as a slider: a native scroll-snap track (so touch swipe and

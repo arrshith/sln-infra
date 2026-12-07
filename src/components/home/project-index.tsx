@@ -142,7 +142,7 @@ export function ProjectIndex() {
                 <span className="index-go">
                   <Arrow diagonal />
                 </span>
-                <span className="index-thumb">
+                <span className={`index-thumb index-thumb-${project.slug}`}>
                   <Image
                     src={project.image}
                     alt={project.imageAlt}

@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // 90 for the full-bleed hero renders; 75 (the default) everywhere else.
+  images: { qualities: [75, 90] },
   // `next dev` refuses its scripts to any origin but localhost, so a phone on
   // the LAN got the HTML with no JavaScript: no menu, no popup. Dev-only.
   allowedDevOrigins: ["10.*.*.*", "192.168.*.*", "172.*.*.*"],

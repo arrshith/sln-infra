@@ -36,6 +36,11 @@ type Slide = {
   posTablet: string;
   /** Bright daylight renders need more grade behind the white headline. */
   bright?: boolean;
+  /** `sizes` for the wide render. `cover` fills the frame's height (102%,
+   * see .hero-media's -1% overscan), so on any screen narrower than the
+   * render the painted width is height × aspect, not 100vw. Saying 100vw made
+   * the browser pick a candidate too short and stretch it — the blur. */
+  sizes: string;
 };
 
 const slides: Slide[] = [
@@ -48,6 +53,7 @@ const slides: Slide[] = [
     mobileSrc: "/images/nidhi-palms-portrait.webp",
     pos: "50% 62%",
     posTablet: "54% 40%",
+    sizes: "max(102vw, 149vh)", // 2400×1644
   },
   {
     slug: "nidhi-aura",
@@ -62,6 +68,7 @@ const slides: Slide[] = [
     pos: "100% 30%",
     posTablet: "88% 30%",
     bright: true,
+    sizes: "max(102vw, 221vh)", // 2600×1200
   },
 ];
 
@@ -383,7 +390,8 @@ export function Hero() {
                       src={slide.src}
                       alt={slide.alt}
                       fill
-                      sizes="100vw"
+                      sizes={slide.sizes}
+                      quality={90}
                       loading="eager"
                       fetchPriority={i === 0 ? "high" : "low"}
                     />

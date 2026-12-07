@@ -1,6 +1,7 @@
 import { Arrow } from "@/components/ui";
 import { Reveal } from "@/components/motion/primitives";
 import { RevealText } from "@/components/motion/text";
+import { projects } from "@/lib/content";
 import {
   featuredTestimonials,
   googleReviews,
@@ -50,7 +51,7 @@ export function Testimonials() {
           >
             The people who
             <br />
-            <em>already live here.</em>
+            <em>came to see for themselves.</em>
           </RevealText>
           {/* Three quotes beside an overall rating invite the reader to take
               the three as representative of the hundred. They are a selection —
@@ -90,9 +91,9 @@ export function Testimonials() {
           is told to animate the children instead of the block. */}
       <Reveal className="sheet">
         <VoicesSlider count={items.length}>
-          {items.map((entry, i) => (
+          {items.map((entry) => (
             <li key={entry.id} data-stagger>
-              <Quote entry={entry} index={i} />
+              <Quote entry={entry} />
             </li>
           ))}
         </VoicesSlider>
@@ -134,30 +135,49 @@ function NothingToShowYet() {
   );
 }
 
-function Quote({ entry, index }: { entry: Testimonial; index: number }) {
+/** Past this, a review set at the full quote size towers over its row. */
+const LONG_QUOTE = 260;
+
+function Quote({ entry }: { entry: Testimonial }) {
+  const project = projects.find((p) => p.slug === entry.project);
   return (
     <figure className="voice">
       <div className="voice-head">
-        <p className="label muted voice-index">
-          <span className="label-num">{String(index + 1).padStart(2, "0")}</span>
-        </p>
         {entry.rating && <Stars rating={entry.rating} />}
+        {project && <p className="label muted voice-project">{project.name}</p>}
       </div>
       {/* The review itself. Quotation marks are drawn by the layout so that the
-          text node stays exactly what was published. */}
-      <blockquote className="voice-quote">{entry.quote}</blockquote>
+          text node stays exactly what was published — line breaks included. */}
+      <blockquote
+        className="voice-quote"
+        data-long={entry.quote.length > LONG_QUOTE ? "true" : undefined}
+      >
+        {entry.quote}
+      </blockquote>
       <div className="rule" aria-hidden="true" />
       <figcaption className="voice-by">
-        <span className="voice-author">{entry.author}</span>
-        {entry.role && <span className="voice-role">{entry.role}</span>}
-        <span className="label muted voice-source">
-          {entry.url ? (
-            <a href={entry.url} target="_blank" rel="noopener noreferrer">
-              Google review <Arrow diagonal />
-            </a>
-          ) : (
-            "Google review"
-          )}
+        {/* An initial, not the reviewer's photo: their picture is theirs to
+            show on Google, not ours to lift onto a sales page. */}
+        <span className="voice-avatar" aria-hidden="true">
+          {entry.author.trim().charAt(0).toUpperCase()}
+        </span>
+        <span className="voice-who">
+          <span className="voice-author">{entry.author}</span>
+          <span className="label muted voice-source">
+            {entry.localGuide && (
+              <>
+                Local Guide <span className="label-sep">/</span>
+              </>
+            )}
+            {entry.url ? (
+              <a href={entry.url} target="_blank" rel="noopener noreferrer">
+                Google review <Arrow diagonal />
+              </a>
+            ) : (
+              "Google review"
+            )}
+          </span>
+          {entry.role && <span className="voice-role">{entry.role}</span>}
         </span>
       </figcaption>
     </figure>
