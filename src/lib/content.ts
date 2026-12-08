@@ -1342,13 +1342,13 @@ export const projects: Project[] = [
     slug: "sln-villas",
     name: "Upcoming project",
     city: "Bengaluru",
-    location: "Naganayakanakote, off Whitefield",
+    location: "Soukya Road, Whitefield",
     category: "4 & 5 bedroom villas",
     status: "Enquire for details",
     stage: "upcoming",
-    headline: "A new chapter, off Whitefield.",
+    headline: "A new chapter, on Soukya Road.",
     description:
-      "A villa development in Naganayakanakote, off Whitefield, planned for modern living with connections to Bengaluru’s IT hubs and key city destinations. Speak with our team for the latest project information.",
+      "A villa development on Soukya Road, Whitefield, planned for modern living with connections to Bengaluru’s IT hubs and key city destinations. Speak with our team for the latest project information.",
     image: "/images/sln-villas.webp",
     imageAlt:
       "Developer-supplied aerial concept visualisation for an upcoming SLN villa development at night",
@@ -1356,7 +1356,7 @@ export const projects: Project[] = [
     imageHeight: 1024,
     facts: [
       { label: "Homes", value: "4 & 5 bedrooms" },
-      { label: "Location", value: "Naganayakanakote, Bengaluru" },
+      { label: "Location", value: "Soukya Road, Whitefield, Bangalore" },
       { label: "Stage", value: "Upcoming" },
     ],
     amenities: [],

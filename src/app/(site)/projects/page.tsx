@@ -8,7 +8,7 @@ export async function generateMetadata() {
   return resolveMetadata(
     pageMetadata(
       "Our villa communities",
-      "Explore SLN Infra’s villa communities in Bengaluru and Hyderabad. Discover Nidhi Aura, Nidhi Palms, Sundaram Palms, Palazzo, Vogue and an upcoming community off Whitefield.",
+      "Explore SLN Infra’s villa communities in Bengaluru and Hyderabad. Discover Nidhi Aura, Nidhi Palms, Sundaram Palms, Palazzo, Vogue and an upcoming community on Soukya Road, Whitefield.",
       "/projects",
     ),
     "/projects",
