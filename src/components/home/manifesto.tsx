@@ -6,8 +6,8 @@ import { Reveal } from "@/components/motion/primitives";
 import { featuredSpecs } from "@/lib/content";
 import { SampleGlide } from "./sample-glide";
 
-/** The window, the wooden floor and the marble: the statement's "detail". */
-const pinned = ["windows", "wood", "marble"].map(
+/** The teakwood door, the wooden floor and the marble: the statement's "detail". */
+const pinned = ["door", "wood", "marble"].map(
   (id) => featuredSpecs.find((s) => s.id === id)!,
 );
 

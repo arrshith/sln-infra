@@ -520,7 +520,11 @@ export const projects: Project[] = [
         ],
       },
     ],
-    specifications: specGroups,
+    // Aura's door frames are 10 ft (confirmed by SLN, Dec 2026); the shared list says 9 ft, as in Palms.
+    specifications: specGroups.map((g) => ({
+      ...g,
+      items: g.items.map((i) => i.replace("9 ft teak wood door frames", "10 ft teak wood door frames")),
+    })),
     // Confirmed by SLN (Dec 2026): 1,500 sq. ft. comes only as the two plans
     // below — west-facing plots with a north-facing entrance — and 900 sq. ft.
     // only in the Premium plan. The catalogue's east-facing 1,500 sq. ft. plans
