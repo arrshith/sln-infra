@@ -2,6 +2,7 @@ import { EnquiryForm } from "@/components/enquiry-form";
 import { Arrow } from "@/components/ui";
 import { Masthead } from "@/components/masthead";
 import { company, projects } from "@/lib/content";
+import { deliveryConfigured } from "@/lib/lead-delivery";
 import { pageMetadata, resolveMetadata } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
@@ -109,10 +110,7 @@ export default async function ContactPage({
           initialProject={initialProject}
           visit={query.intent === "visit"}
           source="contact"
-          deliveryEnabled={Boolean(
-            process.env.ENQUIRY_WEBHOOK_URL &&
-            process.env.ENQUIRY_WEBHOOK_SECRET,
-          )}
+          deliveryEnabled={deliveryConfigured()}
         />
       </div>
     </div>

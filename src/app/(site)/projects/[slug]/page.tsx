@@ -4,21 +4,21 @@ import { notFound } from "next/navigation";
 import { Arrow, ProjectCard } from "@/components/ui";
 import { EnquirySection } from "@/components/enquiry-section";
 import { Gallery } from "@/components/project/gallery";
-import { Amenities, AmenityGroups } from "@/components/project/amenities";
+import { Amenities, AmenitySet } from "@/components/project/amenities";
 import {
+  HomeTheatre,
   Highlights,
+  Materials,
   Specifications,
-  VillaFeatures,
 } from "@/components/project/catalogue";
 import { Connectivity } from "@/components/project/connectivity";
 import { FloorPlans } from "@/components/project/floor-plans";
 import { ReraPanel } from "@/components/project/rera";
 import { EmiCalculator } from "@/components/project/emi-calculator";
-import { ImmersiveExperience } from "@/components/project/immersive";
 import { ProjectView } from "@/components/project/project-view";
 import { RevealText } from "@/components/motion/text";
 import { Magnetic, Parallax, Reveal } from "@/components/motion/primitives";
-import { projects } from "@/lib/content";
+import { featuredSpecs, projects } from "@/lib/content";
 import { related as relatedProjects } from "@/lib/projects";
 import { projectMetadata, resolveMetadata, siteUrl } from "@/lib/metadata";
 
@@ -63,10 +63,17 @@ export default async function ProjectPage({
 
   const galleries = project.galleries.filter((g) => g.items.length > 0);
   const plans = (project.configurations ?? []).filter((c) => c.floorPlan);
-  const amenityGroups = project.amenityGroups?.filter((g) => g.items.length);
+  const theatrePlans = plans.filter((c) => /home theatre/i.test(c.label));
+  const groups = project.amenityGroups?.filter((g) => g.items.length) ?? [];
+  const clubhouse = groups.find((g) => /clubhouse/i.test(g.title));
+  const outdoor = groups.find((g) => /outdoor/i.test(g.title));
   const shortName = project.name.replace(/^SLN /, "");
+  const masterPlanImage = project.masterPlanView ?? project.masterPlan;
 
-  // Reading order. Each entry survives only if it has something to show.
+  // Reading order, as SLN set it: the case for the community, where it is,
+  // the homes, the layout, how they are built (home theatre first), what is
+  // shared, then the pictures. Each entry survives only if it has something
+  // to show.
   const sections = [
     { id: "overview", label: "Overview", show: true },
     {
@@ -75,16 +82,9 @@ export default async function ProjectPage({
       show: Boolean(project.highlights?.length),
     },
     {
-      id: "explore",
-      label: "Explore",
-      show: Boolean(project.immersive?.length),
-    },
-    { id: "villa", label: "The villa", show: Boolean(project.villa) },
-    { id: "gallery", label: "Gallery", show: galleries.length > 0 },
-    {
-      id: "amenities",
-      label: "Amenities",
-      show: Boolean(amenityGroups?.length) || project.amenities.length > 0,
+      id: "connectivity",
+      label: "Connectivity",
+      show: Boolean(project.connectivity?.length),
     },
     { id: "plans", label: "Floor plans", show: plans.length > 0 },
     {
@@ -97,12 +97,16 @@ export default async function ProjectPage({
       label: "Specifications",
       show: Boolean(project.specifications?.length),
     },
-    { id: "emi", label: "EMI", show: true },
+    { id: "clubhouse", label: "Clubhouse", show: Boolean(clubhouse) },
+    { id: "outdoor", label: "Outdoor", show: Boolean(outdoor) },
     {
-      id: "connectivity",
-      label: "Connectivity",
-      show: Boolean(project.connectivity?.length),
+      // Communities without the catalogue's grouping keep one flat list.
+      id: "amenities",
+      label: "Amenities",
+      show: !groups.length && project.amenities.length > 0,
     },
+    { id: "gallery", label: "Gallery", show: galleries.length > 0 },
+    { id: "emi", label: "EMI", show: true },
     { id: "rera", label: "RERA", show: Boolean(project.rera) },
     { id: "location", label: "Location", show: true },
   ].filter((section) => section.show);
@@ -135,7 +139,10 @@ export default async function ProjectPage({
       <ProjectView slug={project.slug} stage={project.stage} />
 
       <section className={`project-hero project-hero-${project.slug}`}>
-        <Parallax speed={0.1} scale={1.14}>
+        <Parallax
+          speed={project.heroImage?.still ? 0 : 0.1}
+          scale={project.heroImage?.still ? 1 : 1.14}
+        >
           <picture>
             {project.heroImage?.mobileSrc ? (
               <source
@@ -185,10 +192,7 @@ export default async function ProjectPage({
               {/* The enquiry form is now on this page, so the button moves to
                   it rather than sending someone to the contact page to fill in
                   the community and the reason for writing all over again. */}
-              <Link
-                className="button button-amber"
-                href="#enquire"
-              >
+              <Link className="button button-amber" href="#enquire">
                 <span>Arrange a private visit</span>
                 <Arrow diagonal />
               </Link>
@@ -221,13 +225,6 @@ export default async function ProjectPage({
               {project.headline}
             </RevealText>
             <p>{project.description}</p>
-            {project.story && (
-              <div className="detail-story">
-                {project.story.map((paragraph) => (
-                  <p key={paragraph.slice(0, 32)}>{paragraph}</p>
-                ))}
-              </div>
-            )}
           </div>
         </div>
 
@@ -246,8 +243,8 @@ export default async function ProjectPage({
         )}
         {project.priceFrom && (
           <p className="project-price-note">
-            *Starting prices as published by SLN Infra. Confirm current
-            pricing and availability with our team.
+            *Starting prices as published by SLN Infra. Confirm current pricing
+            and availability with our team.
           </p>
         )}
       </section>
@@ -269,98 +266,29 @@ export default async function ProjectPage({
         </section>
       )}
 
-      {project.immersive && project.immersive.length > 0 && (
-        <section id="explore" className="explore-section section-pad">
-          <div className="sheet">
-            <div className="section-heading">
-              <div>
-                <p className="label muted">
-                  <span className="label-num">{number("explore")}</span>
-                  <span className="label-sep">/</span> Look closer
-                </p>
-                <RevealText as="h2" mode="lines">
-                  Move around <em>the drawing.</em>
-                </RevealText>
-              </div>
-              <p className="explore-note">
-                An architectural visualisation explored at close range — not a
-                surveyed model. A 360° walkthrough replaces this once SLN
-                supplies the capture.
-              </p>
-            </div>
-            <ImmersiveExperience
-              assets={project.immersive}
-              projectSlug={project.slug}
-            />
-          </div>
-        </section>
-      )}
-
-      {project.villa && (
-        <section id="villa" className="sheet section-pad">
+      {project.connectivity && project.connectivity.length > 0 && (
+        <section id="connectivity" className="sheet section-pad">
           <div className="section-heading">
             <div>
               <p className="label muted">
-                <span className="label-num">{number("villa")}</span>
-                <span className="label-sep">/</span> The villa
+                <span className="label-num">{number("connectivity")}</span>
+                <span className="label-sep">/</span> What is near
               </p>
               <RevealText as="h2" mode="lines">
-                Light, privacy
-                <br />
-                <em>and green.</em>
+                Everything you need, <em>close to home.</em>
               </RevealText>
+              {project.locality && (
+                <p className="connectivity-lede">{project.locality}</p>
+              )}
             </div>
           </div>
-          <VillaFeatures
-            features={project.villa.features}
-            notes={project.villa.notes}
+          <Connectivity
+            items={project.connectivity}
+            map={project.connectivityMap}
           />
-          <p className="villa-caveat">
-            Features vary by plan. The floor plans show each home in full.
+          <p className="connectivity-note">
+            Approximate travel times, as published by SLN Infra.
           </p>
-        </section>
-      )}
-
-      {galleries.length > 0 && (
-        <section id="gallery" className="gallery-section section-pad">
-          <div>
-            <div className="section-heading">
-              <div>
-                <p className="label muted">
-                  <span className="label-num">{number("gallery")}</span>
-                  <span className="label-sep">/</span> Take a closer look
-                </p>
-                <RevealText as="h2" mode="lines">
-                  A sense of <em>place.</em>
-                </RevealText>
-              </div>
-            </div>
-            <Gallery categories={galleries} title={project.name} />
-          </div>
-        </section>
-      )}
-
-      {(amenityGroups?.length || project.amenities.length > 0) && (
-        <section id="amenities" className="sheet section-pad">
-          <div className="section-heading">
-            <div>
-              <p className="label muted">
-                <span className="label-num">{number("amenities")}</span>
-                <span className="label-sep">/</span> Considered for everyday
-                life
-              </p>
-              <RevealText as="h2" mode="lines">
-                Life, with
-                <br />
-                <em>room for more.</em>
-              </RevealText>
-            </div>
-          </div>
-          {amenityGroups?.length ? (
-            <AmenityGroups groups={amenityGroups} />
-          ) : (
-            <Amenities items={project.amenities} />
-          )}
         </section>
       )}
 
@@ -374,7 +302,7 @@ export default async function ProjectPage({
                   <span className="label-sep">/</span> Configurations
                 </p>
                 <RevealText as="h2" mode="lines">
-                  Drawn to <em>live in.</em>
+                  Choose your <em>perfect villa.</em>
                 </RevealText>
               </div>
             </div>
@@ -392,7 +320,7 @@ export default async function ProjectPage({
         </section>
       )}
 
-      {project.masterPlan && (
+      {project.masterPlan && masterPlanImage && (
         <section id="masterplan" className="masterplan-section">
           <div>
             <p className="label muted">
@@ -421,25 +349,35 @@ export default async function ProjectPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open full master plan <Arrow diagonal />
+              {project.masterPlanView
+                ? "Open the plot-numbered plan"
+                : "Open full master plan"}{" "}
+              <Arrow diagonal />
             </a>
           </div>
-          <a
-            href={project.masterPlan.src}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="masterplan-image"
-            aria-label={`View full ${project.name} master plan`}
-          >
-            <Image
-              src={project.masterPlan.src}
-              alt={project.masterPlan.alt}
-              width={project.masterPlan.width}
-              height={project.masterPlan.height}
-              sizes="(max-width: 1100px) 100vw, 62vw"
-              loading="lazy"
-            />
-          </a>
+          <div>
+            <a
+              href={masterPlanImage.src}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="masterplan-image"
+              aria-label={`View the ${project.name} master plan full size`}
+            >
+              <Image
+                src={masterPlanImage.src}
+                alt={masterPlanImage.alt}
+                width={masterPlanImage.width}
+                height={masterPlanImage.height}
+                sizes="(max-width: 1100px) 100vw, 62vw"
+                loading="lazy"
+              />
+            </a>
+            {project.masterPlanView && (
+              <p className="masterplan-caveat">
+                Illustrated view. For plot numbers, use the plot-numbered plan.
+              </p>
+            )}
+          </div>
         </section>
       )}
 
@@ -457,7 +395,93 @@ export default async function ProjectPage({
                 </RevealText>
               </div>
             </div>
+            {project.homeTheatre && (
+              <HomeTheatre
+                image={project.homeTheatre.image}
+                text={project.homeTheatre.text}
+                plans={theatrePlans}
+                features={(project.villa?.features ?? []).filter(
+                  (feature) => !/home theatre/i.test(feature),
+                )}
+              />
+            )}
+            <Materials specs={featuredSpecs} />
             <Specifications groups={project.specifications} />
+          </div>
+        </section>
+      )}
+
+      {clubhouse && (
+        <section id="clubhouse" className="sheet section-pad">
+          <div className="section-heading">
+            <div>
+              <p className="label muted">
+                <span className="label-num">{number("clubhouse")}</span>
+                <span className="label-sep">/</span> Under one roof
+              </p>
+              <RevealText as="h2" mode="lines">
+                The <em>clubhouse.</em>
+              </RevealText>
+            </div>
+          </div>
+          <AmenitySet group={clubhouse} />
+        </section>
+      )}
+
+      {outdoor && (
+        <section id="outdoor" className="outdoor-section section-pad">
+          <div className="sheet">
+            <div className="section-heading">
+              <div>
+                <p className="label muted">
+                  <span className="label-num">{number("outdoor")}</span>
+                  <span className="label-sep">/</span> Out in the open
+                </p>
+                <RevealText as="h2" mode="lines">
+                  Room to <em>breathe.</em>
+                </RevealText>
+              </div>
+            </div>
+            <AmenitySet group={outdoor} />
+          </div>
+        </section>
+      )}
+
+      {!groups.length && project.amenities.length > 0 && (
+        <section id="amenities" className="sheet section-pad">
+          <div className="section-heading">
+            <div>
+              <p className="label muted">
+                <span className="label-num">{number("amenities")}</span>
+                <span className="label-sep">/</span> Considered for everyday
+                life
+              </p>
+              <RevealText as="h2" mode="lines">
+                Life, with
+                <br />
+                <em>room for more.</em>
+              </RevealText>
+            </div>
+          </div>
+          <Amenities items={project.amenities} />
+        </section>
+      )}
+
+      {galleries.length > 0 && (
+        <section id="gallery" className="gallery-section section-pad">
+          <div>
+            <div className="section-heading">
+              <div>
+                <p className="label muted">
+                  <span className="label-num">{number("gallery")}</span>
+                  <span className="label-sep">/</span> Take a closer look
+                </p>
+                <RevealText as="h2" mode="lines">
+                  A sense of <em>place.</em>
+                </RevealText>
+              </div>
+            </div>
+            <Gallery categories={galleries} title={project.name} />
           </div>
         </section>
       )}
@@ -471,7 +495,7 @@ export default async function ProjectPage({
                 <span className="label-sep">/</span> What it costs monthly
               </p>
               <RevealText as="h2" mode="lines">
-                Work out the <em>monthly.</em>
+                Plan your <em>home budget.</em>
               </RevealText>
             </div>
           </div>
@@ -481,29 +505,6 @@ export default async function ProjectPage({
           />
         </div>
       </section>
-
-      {project.connectivity && project.connectivity.length > 0 && (
-        <section id="connectivity" className="sheet section-pad">
-          <div className="section-heading">
-            <div>
-              <p className="label muted">
-                <span className="label-num">{number("connectivity")}</span>
-                <span className="label-sep">/</span> What is near
-              </p>
-              <RevealText as="h2" mode="lines">
-                The neighbourhood, <em>measured.</em>
-              </RevealText>
-              {project.locality && (
-                <p className="connectivity-lede">{project.locality}</p>
-              )}
-            </div>
-          </div>
-          <Connectivity items={project.connectivity} />
-          <p className="connectivity-note">
-            Approximate travel times, as published by SLN Infra.
-          </p>
-        </section>
-      )}
 
       {project.rera && (
         <section id="rera" className="rera-section section-pad">

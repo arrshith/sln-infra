@@ -130,14 +130,26 @@ where that check would be frozen at build time, so they omit the prop and the
 form asks the route instead: `/api/enquiry` answers 503 when no receiver is
 configured, which the form treats as the email-draft path.
 
-To enable direct submission, set both server-only variables:
+Each lead goes to every configured channel (`src/lib/lead-delivery.ts`). The
+visitor sees "received" when at least one accepts it; if all fail, they get an
+error and keep their input.
+
+**Email (Resend)**: sends to `company.email` (sales@slninfra.com), with the
+visitor's email as reply-to.
+
+1. Create a Resend account, add the `slninfra.com` domain and the DNS records
+   it lists. Until the domain is verified Resend refuses to send.
+2. Set `RESEND_API_KEY`. `RESEND_FROM` is optional and defaults to
+   `SLN Infra Website <enquiries@slninfra.com>`.
+
+**Webhook (optional)**: set both variables:
 
 ```dotenv
 ENQUIRY_WEBHOOK_URL=https://your-service.example/enquiries
 ENQUIRY_WEBHOOK_SECRET=your-secret
 ```
 
-The receiver gets JSON using `Authorization: Bearer <secret>`:
+The webhook receives JSON using `Authorization: Bearer <secret>`:
 
 ```json
 {

@@ -4,41 +4,35 @@ import { Reveal } from "@/components/motion/primitives";
 import type { Amenity, AmenityGroup } from "@/lib/content";
 
 /**
- * Amenities as the catalogue groups them: the outdoors, the clubhouse. Each
- * group is a short introduction and a schedule of what it holds; where SLN has
- * supplied a real picture of that group it stands beside the schedule.
+ * One of the catalogue's amenity groups (the clubhouse, the outdoors), set as
+ * its own section: the page supplies the heading, this supplies the short
+ * introduction, SLN's picture where there is one, and the schedule.
  */
-export function AmenityGroups({ groups }: { groups: AmenityGroup[] }) {
+export function AmenitySet({ group }: { group: AmenityGroup }) {
   return (
-    <div className="amenity-groups">
-      {groups.map((group) => (
-        <section
-          key={group.title}
-          className="amenity-group"
-          data-illustrated={group.image ? "true" : "false"}
-        >
-          <div className="amenity-group-head">
-            <h3>{group.title}</h3>
-            {group.intro && <p>{group.intro}</p>}
-            {group.image && (
-              <figure
-                style={{
-                  aspectRatio: `${group.image.width} / ${group.image.height}`,
-                }}
-              >
-                <Image
-                  src={group.image.src}
-                  alt={group.image.alt}
-                  fill
-                  sizes="(max-width: 1100px) 100vw, 40vw"
-                  loading="lazy"
-                />
-              </figure>
-            )}
-          </div>
-          <Amenities items={group.items} />
-        </section>
-      ))}
+    <div
+      className="amenity-group"
+      data-illustrated={group.image ? "true" : "false"}
+    >
+      <div className="amenity-group-head">
+        {group.intro && <p>{group.intro}</p>}
+        {group.image && (
+          <figure
+            style={{
+              aspectRatio: `${group.image.width} / ${group.image.height}`,
+            }}
+          >
+            <Image
+              src={group.image.src}
+              alt={group.image.alt}
+              fill
+              sizes="(max-width: 1100px) 100vw, 40vw"
+              loading="lazy"
+            />
+          </figure>
+        )}
+      </div>
+      <Amenities items={group.items} />
     </div>
   );
 }

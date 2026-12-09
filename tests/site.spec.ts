@@ -150,7 +150,7 @@ test("email enquiry validates, preserves input, and never claims an unsent email
     .getByRole("link", { name: "Open email draft" })
     .getAttribute("href");
   expect(decodeURIComponent(href!)).toContain("SLN Nidhi Aura");
-  expect(href).toMatch(/^mailto:sales@slninfra.net\?/);
+  expect(href).toMatch(/^mailto:sales@slninfra.com\?/);
   await expect(page.locator("#name")).toHaveValue("Test Visitor");
 });
 
@@ -267,7 +267,28 @@ test("server rejects invalid enquiries and reports actual delivery outcomes", as
       return new Response("", { status: 200 });
     };
     expect((await POST(req())).status).toBe(200);
+
+    // Email: the lead is mailed to sales@, and a Resend failure is reported.
+    delete process.env.ENQUIRY_WEBHOOK_URL;
+    process.env.RESEND_API_KEY = "re_test";
+    let sent: { url: string; body: string } | undefined;
+    let status = 200;
+    globalThis.fetch = async (url, options) => {
+      sent = { url: String(url), body: String(options?.body) };
+      return new Response("", { status });
+    };
+    expect((await POST(req())).status).toBe(200);
+    expect(sent!.url).toBe("https://api.resend.com/emails");
+    expect(JSON.parse(sent!.body)).toMatchObject({
+      to: ["sales@slninfra.com"],
+      reply_to: ["visitor@example.com"],
+    });
+    expect(JSON.parse(sent!.body).text).toContain("+91 99999 99999");
+    expect(JSON.parse(sent!.body).subject).toContain("SLN Nidhi Aura");
+    status = 500;
+    expect((await POST(req())).status).toBe(502);
   } finally {
+    delete process.env.RESEND_API_KEY;
     await rm(leadFile, { force: true });
     delete process.env.LEAD_DATA_FILE;
     setRepository(null);
@@ -368,11 +389,12 @@ test("a project page shows only the sections it has data for", async ({
   // empty, on the second, and the numbering must stay contiguous on both.
   const catalogue = [
     "#highlights",
-    "#villa",
     "#plans",
     "#masterplan",
     "#specifications",
     "#connectivity",
+    "#clubhouse",
+    "#outdoor",
     "#rera",
   ];
   for (const [slug, present] of [
@@ -403,7 +425,7 @@ test("catalogue configurations switch plans, and every catalogue file serves", a
 }) => {
   await page.goto("/projects/nidhi-aura#plans");
   await page
-    .getByRole("button", { name: /^4 BHK Standard, West facing/ })
+    .getByRole("button", { name: /^4 BHK Standard, North-facing entrance, 30′ × 40′/ })
     .click();
   const meta = page.locator(".plans-meta");
   await expect(meta).toContainText("2,887 sq. ft.");
@@ -415,6 +437,9 @@ test("catalogue configurations switch plans, and every catalogue file serves", a
       ...(project.configurations ?? []).map((c) => c.floorPlan!.src),
       ...project.galleries.flatMap((g) => g.items.map((i) => i.src)),
       project.masterPlan!.src,
+      project.masterPlanView!.src,
+      project.connectivityMap!.src,
+      project.homeTheatre!.image.src,
       project.rera!.certificate!.href,
     ];
     for (const file of files)

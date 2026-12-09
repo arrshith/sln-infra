@@ -44,8 +44,8 @@ export default async function LeadsPage() {
           <h2>Enquiries are not being stored</h2>
           <p>
             Nothing has been lost: every enquiry is still validated, tagged with
-            its community, checked for duplicates and forwarded to whatever
-            <code> ENQUIRY_WEBHOOK_URL</code> points at. They are simply not kept
+            its community, checked for duplicates and emailed to the sales
+            inbox. They are simply not kept
             here, so there is nothing for this page to show.
           </p>
           <p className="muted">

@@ -1,4 +1,5 @@
 import { validateEnquiry } from "@/lib/enquiry";
+import { deliverLead, deliveryConfigured } from "@/lib/lead-delivery";
 import { recordLead } from "@/lib/leads";
 import type { LeadSource } from "@/lib/leads";
 
@@ -45,49 +46,20 @@ export async function POST(request: Request) {
     metadata: { origin: request.headers.get("origin") ?? "" },
   });
 
-  const endpoint = process.env.ENQUIRY_WEBHOOK_URL;
-  const secret = process.env.ENQUIRY_WEBHOOK_SECRET;
-  if (!endpoint || !secret)
+  if (!deliveryConfigured())
     return Response.json(
       { error: "Please contact us by email or phone." },
       { status: 503 },
     );
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${secret}`,
-      },
-      body: JSON.stringify({
-        ...result.data,
-        receivedAt: outcome.lead.createdAt,
-        source: "sln-infra-website",
-        // Lead context, so the receiving system can file it the way the
-        // eventual dashboard will: which form, which project, and whether we
-        // already hold an enquiry matching it.
-        lead: {
-          id: outcome.lead.id,
-          formSource: outcome.lead.source,
-          project: outcome.lead.project ?? null,
-          duplicate: outcome.duplicate,
-          persisted: outcome.persisted,
-        },
-      }),
-      signal: AbortSignal.timeout(8000),
-      redirect: "error",
-    });
-    if (!response.ok) throw new Error("Enquiry service unavailable");
+  if (await deliverLead(result.data, outcome))
     return Response.json({ ok: true });
-  } catch {
-    return Response.json(
-      {
-        error:
-          "Delivery could not be confirmed. Please try again or contact us directly.",
-      },
-      { status: 502 },
-    );
-  }
+  return Response.json(
+    {
+      error:
+        "Delivery could not be confirmed. Please try again or contact us directly.",
+    },
+    { status: 502 },
+  );
 }
 
 /**

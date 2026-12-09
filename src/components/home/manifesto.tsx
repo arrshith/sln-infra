@@ -1,18 +1,25 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Arrow } from "@/components/ui";
 import { RevealText, ScrollWords } from "@/components/motion/text";
 import { Reveal } from "@/components/motion/primitives";
+import { featuredSpecs } from "@/lib/content";
+import { SampleGlide } from "./sample-glide";
+
+/** The window, the wooden floor and the marble: the statement's "detail". */
+const pinned = ["windows", "wood", "marble"].map(
+  (id) => featuredSpecs.find((s) => s.id === id)!,
+);
 
 /**
- * After the dark hero the sheet turns to paper. This section is deliberately
- * quiet and text-led: one statement, written in as you read it. On wide
- * screens the paragraph steps across under the headline so the type alone
- * carries the full width of the sheet.
+ * After the dark hero the page turns to stone, in the About page's palette: a
+ * marble slab with the statement written in as you read it, and three
+ * materials from a finished villa pinned beside it as samples.
  */
 export function Manifesto() {
   return (
-    <section className="manifesto" id="manifesto" aria-labelledby="manifesto-title">
-      <div className="sheet manifesto-sheet manifesto-sheet--text">
+    <section className="manifesto stone" id="manifesto" aria-labelledby="manifesto-title">
+      <div className="sheet manifesto-sheet manifesto-sheet--samples">
         <p className="sheet-index label">
           <span className="label-num">01</span>
           <span className="label-sep">/</span> The SLN way
@@ -20,21 +27,24 @@ export function Manifesto() {
 
         <div className="manifesto-body">
           <RevealText as="h2" id="manifesto-title" mode="lines" className="manifesto-title">
-            A home is more than
+            A home that feels right.
             <br />
-            where you live.
-            <br />
-            <em>It&rsquo;s how you feel.</em>
+            <em>A place to belong.</em>
           </RevealText>
 
-          <ScrollWords
-            className="manifesto-statement"
-            accent={[7, 8, 9, 26, 27]}
-          >
+          <p className="manifesto-sub">Find the perfect home for your family.</p>
+
+          <ScrollWords className="manifesto-statement" accent={[13, 14, 15, 25, 26]}>
             {
-              "Morning light through an open window. A garden that grows with you. Neighbours who become friends. We bring thoughtful architecture and natural surroundings together to make villa communities in Bengaluru and Hyderabad — places designed for life, in all its detail."
+              "A good home is more than just four walls. It is where your family grows, where happy memories are made, and where every day feels special."
             }
           </ScrollWords>
+
+          <p className="lede manifesto-lede">
+            At <strong>SLN Infra</strong>, we create thoughtfully designed homes with modern
+            architecture, comfortable spaces, and peaceful surroundings. Our homes are designed to
+            give you and your family a better way of living.
+          </p>
 
           <Reveal className="manifesto-link">
             <Link href="/about" className="text-link">
@@ -42,6 +52,27 @@ export function Manifesto() {
             </Link>
           </Reveal>
         </div>
+
+        <SampleGlide>
+          {pinned.map((spec, i) => (
+            <li key={spec.id} className={`about-open-sample about-open-sample--${i + 1}`}>
+              <Reveal delay={0.1 + i * 0.1}>
+                <figure className="sample-card">
+                  <div className="sample-card-photo">
+                    <Image
+                      src={spec.image.src}
+                      alt={spec.image.alt}
+                      width={spec.image.width}
+                      height={spec.image.height}
+                      sizes="(min-width: 1101px) 18vw, (min-width: 768px) 40vw, 74vw"
+                    />
+                  </div>
+                  <figcaption>{spec.material}</figcaption>
+                </figure>
+              </Reveal>
+            </li>
+          ))}
+        </SampleGlide>
       </div>
     </section>
   );

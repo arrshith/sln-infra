@@ -5,17 +5,13 @@ export const company = {
     { label: "+91 80950 44474", href: "tel:+918095044474" },
     { label: "+91 70190 13461", href: "tel:+917019013461" },
   ],
-  email: "sales@slninfra.net",
+  email: "sales@slninfra.com",
   address:
     "2nd floor, Ganesh Chambers, above City Union Bank, Vijaya Bank Colony, Dodda Banaswadi, Bengaluru, Karnataka 560043",
   map: "https://www.google.com/maps/search/?api=1&query=SLN+Infra+Builders+Dodda+Banaswadi+Bengaluru",
   socials: [
     { name: "Instagram", url: "https://www.instagram.com/sln_infra_official" },
-    { name: "YouTube", url: "https://www.youtube.com/@SLNInfra" },
-    {
-      name: "LinkedIn",
-      url: "https://www.linkedin.com/in/sln-infra-522006331/",
-    },
+    { name: "YouTube", url: "https://www.youtube.com/@SLN_INFRA_BUILDERS" },
   ],
 };
 
@@ -53,14 +49,18 @@ export type Project = {
   stage?: ProjectStage;
   headline: string;
   description: string;
-  /** The longer account of the community, a paragraph per idea. */
-  story?: string[];
   /** Approvals and registration, as the catalogue states them. */
   approvals?: string;
   /** The reasons to choose this community, each one traceable to a source. */
   highlights?: Highlight[];
-  /** What every villa includes, and the design ideas behind it. */
-  villa?: { features: string[]; notes: Highlight[] };
+  /** What every villa includes, set under the home theatre in the specification. */
+  villa?: { features: string[] };
+  /**
+   * The home theatre, which leads the specification: a picture of the room and
+   * one line on where it sits. Which plans have one comes from the
+   * configurations whose label says "with home theatre".
+   */
+  homeTheatre?: { image: MediaItem; text: string };
   image: string;
   imageAlt: string;
   imageWidth: number;
@@ -74,6 +74,8 @@ export type Project = {
     alt: string;
     /** 1080 × 2160 portrait plate for phones and upright tablets. */
     mobileSrc?: string;
+    /** Skip the parallax zoom: the plate is too small to enlarge cleanly. */
+    still?: boolean;
   };
   /**
    * The view of this project that reads as a street elevation. Layouts that
@@ -103,10 +105,18 @@ export type Project = {
   connectivity?: ConnectivityItem[];
   /** The neighbourhood in a paragraph, set above the connectivity lists. */
   locality?: string;
+  /** SLN's illustrated connectivity map, set beside the lists. */
+  connectivityMap?: MediaItem;
   /** The site address SLN publishes for visits. */
   address?: string;
   rera?: Rera;
+  /** The master plan drawing: the authority for plot numbers. */
   masterPlan?: MediaItem;
+  /**
+   * An illustrated 3D view of the layout, shown in place of the drawing. Its
+   * plot numbers are artwork, so the page links to the drawing for those.
+   */
+  masterPlanView?: MediaItem;
   /** Key points read off the master plan. */
   masterPlanNotes?: string[];
   /** Brochures, specification sheets, approvals. */
@@ -249,10 +259,10 @@ export type Seo = {
   ogImage?: string;
 };
 
-/** A stitched floor-plan sheet: every level of one plan, side by side. */
+/** A 3D floor-plan sheet: every level of one plan, stacked, with its figures. */
 function auraPlan(slug: string, width: number, height: number, what: string): MediaItem {
   return {
-    src: `/images/projects/nidhi-aura/plan-${slug}.webp`,
+    src: `/images/projects/nidhi-aura/floorplan-${slug}.webp`,
     width,
     height,
     alt: `Floor plans, every level, for the ${what}`,
@@ -261,7 +271,7 @@ function auraPlan(slug: string, width: number, height: number, what: string): Me
 
 function palmsPlan(slug: string, width: number, height: number, what: string): MediaItem {
   return {
-    src: `/images/projects/nidhi-palms/plan-${slug}.webp`,
+    src: `/images/projects/nidhi-palms/floorplan-${slug}.webp`,
     width,
     height,
     alt: `Floor plans, every level, for the ${what}`,
@@ -279,86 +289,57 @@ function palmsInterior(name: string, alt: string, caption: string): MediaItem {
 }
 
 /**
- * The construction specification. The Nidhi Palms catalogue (pp. 44–45) and
- * the Nidhi Aura catalogue (pp. 52–53) each print this list, word for word the
- * same, so it is stated once and used by both. Wording is SLN's, with spelling
- * corrected; nothing is added.
+ * The rest of the specification, grouped as a buyer would ask about it. It
+ * applies to every SLN community (confirmed by SLN), and sits beside
+ * `featuredSpecs`, which carry the materials a buyer can see and touch.
  */
-const CATALOGUE_SPECIFICATIONS: SpecGroup[] = [
+export const specGroups: SpecGroup[] = [
   {
     title: "Structure",
     items: [
       "Seismic Zone II compliant RCC framed structure",
-      "100 mm / 150 mm solid block masonry walls",
+      "100 mm and 150 mm solid block masonry walls",
     ],
   },
   {
-    title: "Flooring",
+    title: "Doors and windows",
     items: [
-      "Imported (Italian) marble in living, dining and kitchen",
-      "Quality wooden flooring in all bedrooms",
-      "Terrace in matt finish / cement",
-      "Anti-skid tiles in sit-outs and balconies",
+      "9 ft teak wood door frames",
+      "Teak-finish engineered wooden shutters, polished",
+      "ISI approved hardware, Godrej or equivalent locks",
     ],
   },
   {
-    title: "Doors",
+    title: "Floors and finishes",
     items: [
-      "9 ft high teak wood door frames",
-      "Teak-finish engineered wooden shutters with polish",
-      "ISI-approved hardware",
-      "Godrej locks or equivalent brand",
-      "Quality handles",
+      "Terrace in matt finish",
+      "Anti-skid tiles on sit-outs and balconies",
+      "Vitrified tile dado, 3 ft high, in the utility area",
     ],
   },
   {
-    title: "Windows",
-    items: ["3-track UPVC windows with clear glass and mosquito mesh"],
-  },
-  {
-    title: "Toilets",
+    title: "Kitchen and utility",
     items: [
-      "Anti-skid tile flooring",
-      "Designer glazed tile dadoing",
-      "Wall-mounted EWC",
-      "Wash basin with granite counter, as per drawing",
-      "Gold CP fixtures",
-      "Astral or Birla (or equivalent) plumbing fixtures",
+      "Electrical and plumbing points for a water purifier, washing machine, dishwasher and mixer",
+      "External gas cylinder point with piping",
     ],
   },
   {
-    title: "Kitchen & utility",
+    title: "Electrical and power",
     items: [
-      "Electrical and plumbing points for a water purifier, washing machine, dishwasher and mixer-grinder, as per the architectural design",
-      "Outside provision for a gas cylinder point, with piping",
-      "Vitrified tile dadoing to 3 ft in the utility",
+      "Fire-resistant copper wiring and designer modular switches",
+      "AC points in every bedroom, the living room and dining",
+      "Full power backup for fans and lights",
     ],
   },
   {
-    title: "Electrical",
+    title: "Water and sanitation",
     items: [
-      "Sufficient electrical points in all rooms",
-      "Fire-resistant copper wiring",
-      "Designer modular switches",
-      "AC points in all bedrooms and the living and dining areas",
-    ],
-  },
-  {
-    title: "Power backup",
-    items: ["Full backup for fans and lights only"],
-  },
-  {
-    title: "Water supply",
-    items: [
-      "Supply through a primary water softener plant",
-      "2 borewells",
+      "Water supply through a primary water softener plant",
+      "2 borewells and a hydropneumatic system",
       "25 rainwater harvesting pits",
-      "Hydro-pneumatic system",
+      "Underground drainage connected to an STP",
     ],
-  },
-  {
-    title: "Sanitation",
-    items: ["Underground drainage connected to an STP"],
   },
 ];
 
@@ -371,40 +352,12 @@ const CATALOGUE_VILLA_FEATURES = [
   "3 & 4 bedrooms",
   "Living area with a separate dining hall",
   "2 family living areas, on the first and second floors",
-  "Home theatre room",
+  "Home theatre room, in select plans",
   "Terrace garden",
   "Car parking",
   "Provision for a lift",
   "Garden wrapping around three sides",
   "2 balconies, on the first and second floors",
-];
-
-/** "Crafted by connoisseurs" (Palms p. 31, Aura p. 31), restated plainly. */
-const CATALOGUE_DESIGN_NOTES: Highlight[] = [
-  {
-    title: "Daylight first",
-    text: "Layouts are planned to draw in sunlight while conserving energy.",
-  },
-  {
-    title: "Semi-open walls",
-    text: "Light comes in, while the rooms stay shaded from direct sun.",
-  },
-  {
-    title: "Strip windows",
-    text: "Slim windows bring in light, with blinds for privacy.",
-  },
-  {
-    title: "Room between homes",
-    text: "Villas are spaced with set-back areas, for privacy at every turn.",
-  },
-  {
-    title: "Walk-in wardrobes",
-    text: "Dressing areas beside the bedrooms, as drawn on the plans.",
-  },
-  {
-    title: "Premium fixtures",
-    text: "Premium fittings throughout, as listed in the specification.",
-  },
 ];
 
 // Source inventory and unresolved fields: docs/discovery.md.
@@ -419,19 +372,14 @@ export const projects: Project[] = [
     category: "3 & 4 bedroom villas",
     status: "Enquire for availability",
     stage: "ongoing",
-    headline: "Eighty-eight villas. Seven ways to live in them.",
+    headline: "Your dream home starts within.",
     description:
-      "88 villas across 5 acres in Varthur, Whitefield, Bengaluru. Three- and four-bedroom homes in Premium and Standard plans, on plots of 900 to 1,500 sq. ft., with a 12,000 sq. ft. clubhouse, pool, parks and a multipurpose court. Prices from ₹2.69 Cr* onwards, with possession in December 2027. BMRDA approved and RERA registered.",
-    story: [
-      "Varthur sits on the fast-growing stretch of East Bengaluru between Whitefield, Sarjapur Road and the Outer Ring Road. ITPL, EPIP Zone and the tech parks of Bellandur are close by, and the upcoming metro and the STRR add to its reach.",
-      "SLN Nidhi Aura is planned as 88 villas across 5 acres, laid out along 9 m wide internal roads with three entry and exit points. The 12,000 sq. ft. clubhouse, pool and multipurpose court sit together at one end of the site, with a park and the kids’ play area beside them.",
-      "Homes come in three and four bedrooms, in Premium and Standard plans, on plots of 900, 1,200 and 1,500 sq. ft. Every plan rises from a ground or stilt floor through two upper floors to a terrace, with provision for a lift serving each level.",
-    ],
+      "88 three- and four-bedroom villas across 5 acres in Varthur, East Bengaluru, with a 12,000 sq. ft. clubhouse, pool and parks. BMRDA approved and RERA registered.",
     approvals: "BMRDA approved · RERA registered",
     highlights: [
       {
-        title: "Seven floor plans",
-        text: "Three- and four-bedroom villas in Premium and Standard versions, on 30′ × 30′, 30′ × 40′ and 30′ × 50′ plots.",
+        title: "A home theatre in every Premium plan",
+        text: "Seven three- and four-bedroom plans in Premium and Standard versions, on 30′ × 30′, 30′ × 40′ and 30′ × 50′ plots. Every Premium plan has its own home theatre room.",
       },
       {
         title: "A 12,000 sq. ft. clubhouse",
@@ -454,7 +402,7 @@ export const projects: Project[] = [
         text: "The Anekam School is 4 minutes away and The Green Garden School 5, with Whitefield Railway Station about 20.",
       },
     ],
-    villa: { features: CATALOGUE_VILLA_FEATURES, notes: CATALOGUE_DESIGN_NOTES },
+    villa: { features: CATALOGUE_VILLA_FEATURES },
     image: "/images/projects/nidhi-aura/exterior-golden-hour.webp",
     // The same widened golden-hour plate as the home hero's Aura slide.
     heroImage: {
@@ -572,7 +520,7 @@ export const projects: Project[] = [
         ],
       },
     ],
-    specifications: CATALOGUE_SPECIFICATIONS,
+    specifications: specGroups,
     // Confirmed by SLN (Dec 2026): 1,500 sq. ft. comes only as the two plans
     // below — west-facing plots with a north-facing entrance — and 900 sq. ft.
     // only in the Premium plan. The catalogue's east-facing 1,500 sq. ft. plans
@@ -580,14 +528,14 @@ export const projects: Project[] = [
     configurations: [
       {
         id: "4bhk-premium-north-30x50",
-        label: "4 BHK Premium",
+        label: "4 BHK Premium with home theatre",
         bedrooms: 4,
         facing: "North-facing entrance",
         plotSize: "30′ × 50′",
         plots: "West-facing plots",
         plotArea: "1,500 sq. ft.",
         superBuiltUpArea: "3,595 sq. ft.",
-        floorPlan: auraPlan("4bhk-premium-north-30x50", 2410, 1242, "4 BHK Premium north-facing villa on a 30′ × 50′ plot"),
+        floorPlan: auraPlan("4bhk-premium-north-30x50", 1205, 1305, "4 BHK Premium north-facing villa on a 30′ × 50′ plot"),
       },
       {
         id: "3bhk-standard-north-30x50",
@@ -598,40 +546,40 @@ export const projects: Project[] = [
         plots: "West-facing plots",
         plotArea: "1,500 sq. ft.",
         superBuiltUpArea: "3,502 sq. ft.",
-        floorPlan: auraPlan("3bhk-standard-north-30x50", 2416, 1242, "3 BHK Standard north-facing villa on a 30′ × 50′ plot"),
+        floorPlan: auraPlan("3bhk-standard-north-30x50", 1199, 1312, "3 BHK Standard north-facing villa on a 30′ × 50′ plot"),
       },
       {
         id: "4bhk-premium-west-30x40",
-        label: "4 BHK Premium",
+        label: "4 BHK Premium with home theatre",
         bedrooms: 4,
-        facing: "West facing",
+        facing: "North-facing entrance",
         plotSize: "30′ × 40′",
         plots: "26 to 36, 58 to 62 & 64 to 72",
         plotArea: "1,200 sq. ft.",
         superBuiltUpArea: "3,040 sq. ft.",
-        floorPlan: auraPlan("4bhk-premium-west-30x40", 2520, 1242, "4 BHK Premium west-facing villa on a 30′ × 40′ plot"),
+        floorPlan: auraPlan("4bhk-premium-west-30x40", 1199, 1312, "4 BHK Premium villa with a north-facing entrance on a 30′ × 40′ plot"),
       },
       {
         id: "4bhk-standard-west-30x40",
         label: "4 BHK Standard",
         bedrooms: 4,
-        facing: "West facing",
+        facing: "North-facing entrance",
         plotSize: "30′ × 40′",
         plots: "26 to 36, 58 to 62 & 64 to 72",
         plotArea: "1,200 sq. ft.",
         superBuiltUpArea: "2,887 sq. ft.",
-        floorPlan: auraPlan("4bhk-standard-west-30x40", 2623, 1242, "4 BHK Standard west-facing villa on a 30′ × 40′ plot"),
+        floorPlan: auraPlan("4bhk-standard-west-30x40", 1199, 1312, "4 BHK Standard villa with a north-facing entrance on a 30′ × 40′ plot"),
       },
       {
         id: "4bhk-premium-east-30x40",
-        label: "4 BHK Premium",
+        label: "4 BHK Premium with home theatre",
         bedrooms: 4,
         facing: "East facing",
         plotSize: "30′ × 40′",
         plots: "13 to 23, 39 to 49 & 51 to 55",
         plotArea: "1,200 sq. ft.",
         superBuiltUpArea: "3,023 sq. ft.",
-        floorPlan: auraPlan("4bhk-premium-east-30x40", 2526, 1242, "4 BHK Premium east-facing villa on a 30′ × 40′ plot"),
+        floorPlan: auraPlan("4bhk-premium-east-30x40", 1199, 1312, "4 BHK Premium east-facing villa on a 30′ × 40′ plot"),
       },
       {
         id: "4bhk-standard-east-30x40",
@@ -642,18 +590,18 @@ export const projects: Project[] = [
         plots: "13 to 23, 39 to 49 & 51 to 55",
         plotArea: "1,200 sq. ft.",
         superBuiltUpArea: "2,853 sq. ft.",
-        floorPlan: auraPlan("4bhk-standard-east-30x40", 2604, 1242, "4 BHK Standard east-facing villa on a 30′ × 40′ plot"),
+        floorPlan: auraPlan("4bhk-standard-east-30x40", 1199, 1312, "4 BHK Standard east-facing villa on a 30′ × 40′ plot"),
       },
       {
         id: "3bhk-premium-east-30x30",
-        label: "3 BHK Premium",
+        label: "3 BHK Premium with home theatre",
         bedrooms: 3,
         facing: "East facing",
         plotSize: "30′ × 30′",
         plots: "81 to 88",
         plotArea: "900 sq. ft.",
         superBuiltUpArea: "2,255 sq. ft.",
-        floorPlan: auraPlan("3bhk-premium-east-30x30", 2618, 1243, "3 BHK Premium east-facing villa on a 30′ × 30′ plot"),
+        floorPlan: auraPlan("3bhk-premium-east-30x30", 1199, 1312, "3 BHK Premium east-facing villa on a 30′ × 30′ plot"),
       },
     ],
     galleries: [
@@ -728,6 +676,21 @@ export const projects: Project[] = [
         ],
       },
     ],
+    homeTheatre: {
+      image: {
+        src: "/images/projects/nidhi-aura/home-theatre.webp",
+        width: 410,
+        height: 275,
+        alt: "Cutaway illustration of the second-floor home theatre in a Nidhi Aura Premium villa: six cream recliners in two rows facing a wall-mounted screen on a timber panel, with the stair hall beside it",
+      },
+      text: "A room of its own on the second floor, beside the family hall. In the 30′ × 50′ Premium plan it measures 24 ft × 11 ft.",
+    },
+    connectivityMap: {
+      src: "/images/projects/nidhi-aura/connectivity-map.webp",
+      width: 1536,
+      height: 1024,
+      alt: "SLN Nidhi Aura connectivity map: the site off Varthur, with nearby schools, hospitals, malls, IT parks and metro stations marked along the main roads",
+    },
     locality:
       "An address on the vibrant stretch of East Bengaluru, with Whitefield, Sarjapur Road and the Outer Ring Road all close. Reputed schools, colleges and hospitals are nearby, and tech parks such as ITPL, EPIP Zone and Bellandur have made the area a hub for professionals.",
     connectivity: [
@@ -777,6 +740,12 @@ export const projects: Project[] = [
       caption:
         "Plots of 900, 1,200 and 1,500 sq. ft. along 9 m wide internal roads.",
     },
+    masterPlanView: {
+      src: "/images/projects/nidhi-aura/master-plan-3d.webp",
+      width: 1672,
+      height: 941,
+      alt: "Illustrated aerial view of the SLN Nidhi Aura layout: rows of villas along 9 m wide roads, three entry and exit points, the clubhouse, pool area and multipurpose court, three parks, a kids’ play area, the water treatment plant and STP",
+    },
     masterPlanNotes: [
       "Three entry and exit points",
       "Clubhouse, pool area and multipurpose court",
@@ -795,18 +764,13 @@ export const projects: Project[] = [
     category: "3 & 4 bedroom villas",
     status: "Enquire for availability",
     stage: "ongoing",
-    headline: "88 villas, with 46% of the land left open.",
+    headline: "81 villas. 46% open space & green landscapes.",
     description:
-      "88 three- and four-bedroom villas across 5 acres off Budigere Cross Road, Bengaluru, on plots of 600 to 1,500 sq. ft., with a 12,500 sq. ft. clubhouse and 46% of the property kept as open space. Prices from ₹3.4 Cr*, with possession in March 2027. BDA-approved A-khata plots, RERA registered.",
-    story: [
-      "Budigere Cross lies midway between North and East Bengaluru, where top schools, colleges and hospitals are close at hand and the tech parks of ITPL, Whitefield and Hebbal are within reach. SLN Nidhi Palms sits here on the main road, with the International Airport about 40 minutes away.",
-      "The community is 88 villas across 5 acres, around a 12,500 sq. ft. clubhouse, a swimming pool, two parks and a multipurpose court. Nearly half the property, 46%, is kept as open space.",
-      "Homes are built on plots of 600, 1,200 and 1,500 sq. ft. The four-bedroom villas rise over three floors and a terrace: a living room with a separate dining hall below, family living areas on both upper floors, a home theatre room, and provision for a lift serving every level. Each owner holds 100% of the plot their villa stands on.",
-    ],
+      "81 three- and four-bedroom villas across 5 acres off Budigere Cross Road, Bengaluru, with a 12,500 sq. ft. clubhouse, pool and two parks. BDA-approved A-khata plots, RERA registered.",
     approvals: "BDA approved “A” khata · RERA registered",
     highlights: [
       {
-        title: "46% open space",
+        title: "Parks and open lawns",
         text: "Two parks, sprawling lawns, a gazebo, a pets park and tree-shaded paved pathways.",
       },
       {
@@ -830,8 +794,16 @@ export const projects: Project[] = [
         text: "New Baldwin International School is 4 minutes away, Whitefield Metro about 20, and the International Airport about 40.",
       },
     ],
-    villa: { features: CATALOGUE_VILLA_FEATURES, notes: CATALOGUE_DESIGN_NOTES },
+    villa: { features: CATALOGUE_VILLA_FEATURES },
     image: "/images/nidhi-palms.webp",
+    heroImage: {
+      // A 1080 × 810 photograph on the right of a 2.6:1 plate, extended left
+      // with its own garden strip, softened as if out of focus, so it fills
+      // the hero at near-native size.
+      src: "/images/nidhi-palms-street.webp",
+      still: true,
+      alt: "SLN Nidhi Palms villa 45 in evening light: a stone-clad facade with wrought-iron balconies, warm wall lights and a timber door, behind a planted garden wall",
+    },
     elevation: {
       src: "/images/nidhi-palms.webp",
       width: 2400,
@@ -843,10 +815,9 @@ export const projects: Project[] = [
     imageWidth: 2400,
     imageHeight: 1644,
     facts: [
-      { label: "Community", value: "88 villas" },
+      { label: "Community", value: "81 villas" },
       { label: "Land area", value: "5 acres" },
       { label: "Plots", value: "600 to 1,500 sq. ft." },
-      { label: "Open space", value: "46%" },
       { label: "Clubhouse", value: "12,500 sq. ft." },
       { label: "Starting price", value: "₹3.4 Cr*" },
       { label: "600 sq. ft. villas", value: "From ₹2.02 Cr*" },
@@ -943,51 +914,51 @@ export const projects: Project[] = [
         ],
       },
     ],
-    specifications: CATALOGUE_SPECIFICATIONS,
+    specifications: specGroups,
     configurations: [
       {
         id: "4bhk-north-30x50",
-        label: "4 BHK",
+        label: "4 BHK with home theatre",
         bedrooms: 4,
         facing: "North facing",
         plotSize: "30′ × 50′ (approx.)",
         plots: "11 to 19",
         plotArea: "1,500 sq. ft.",
         builtUpArea: "3,623 sq. ft.",
-        floorPlan: palmsPlan("4bhk-north-30x50", 2364, 1151, "4 BHK north-facing villa on a 30′ × 50′ plot"),
+        floorPlan: palmsPlan("4bhk-north-30x50", 1199, 1312, "4 BHK north-facing villa on a 30′ × 50′ plot"),
       },
       {
         id: "4bhk-east-30x50",
-        label: "4 BHK",
+        label: "4 BHK with home theatre",
         bedrooms: 4,
         facing: "East facing",
         plotSize: "30′ × 50′",
         plots: "22 to 39, 74 to 81",
         plotArea: "1,500 sq. ft.",
         builtUpArea: "3,610 sq. ft.",
-        floorPlan: palmsPlan("4bhk-east-30x50", 2360, 1150, "4 BHK east-facing villa on a 30′ × 50′ plot"),
+        floorPlan: palmsPlan("4bhk-east-30x50", 1199, 1312, "4 BHK east-facing villa on a 30′ × 50′ plot"),
       },
       {
         id: "4bhk-north-30x40",
-        label: "4 BHK",
+        label: "4 BHK with home theatre",
         bedrooms: 4,
         facing: "North facing",
         plotSize: "30′ × 40′",
         plots: "42 to 59",
         plotArea: "1,200 sq. ft.",
         builtUpArea: "2,980 sq. ft.",
-        floorPlan: palmsPlan("4bhk-north-30x40", 2479, 1150, "4 BHK north-facing villa on a 30′ × 40′ plot"),
+        floorPlan: palmsPlan("4bhk-north-30x40", 1199, 1312, "4 BHK north-facing villa on a 30′ × 40′ plot"),
       },
       {
         id: "4bhk-east-30x40",
-        label: "4 BHK",
+        label: "4 BHK with home theatre",
         bedrooms: 4,
         facing: "East facing",
         plotSize: "30′ × 40′",
         plots: "61, 62 & 63",
         plotArea: "1,200 sq. ft.",
         builtUpArea: "2,947 sq. ft.",
-        floorPlan: palmsPlan("4bhk-east-30x40", 2492, 1149, "4 BHK east-facing villa on a 30′ × 40′ plot"),
+        floorPlan: palmsPlan("4bhk-east-30x40", 1199, 1312, "4 BHK east-facing villa on a 30′ × 40′ plot"),
       },
       {
         id: "3bhk-east-20x30",
@@ -999,7 +970,7 @@ export const projects: Project[] = [
         plotArea: "600 sq. ft.",
         priceFrom: { amount: 20200000, display: "₹2.02 Cr*" },
         builtUpArea: "1,974 sq. ft.",
-        floorPlan: palmsPlan("3bhk-east-20x30", 2397, 1150, "3 BHK east-facing villa on a 20′ × 30′ plot, with stilt parking"),
+        floorPlan: palmsPlan("3bhk-east-20x30", 1199, 1312, "3 BHK east-facing villa on a 20′ × 30′ plot, with stilt parking"),
       },
     ],
     galleries: [
@@ -1103,6 +1074,21 @@ export const projects: Project[] = [
         ],
       },
     ],
+    homeTheatre: {
+      image: {
+        src: "/images/projects/nidhi-palms/home-theatre.webp",
+        width: 410,
+        height: 280,
+        alt: "Cutaway illustration of the second-floor home theatre in a Nidhi Palms villa: six cream recliners facing a wall-mounted screen on a timber panel, with a sit-out and the stair hall beside it",
+      },
+      text: "A room of its own on the second floor, beside the family lounge. In the east-facing 30′ × 50′ plan it measures 24 ft × 14 ft.",
+    },
+    connectivityMap: {
+      src: "/images/projects/nidhi-palms/connectivity-map.webp",
+      width: 1536,
+      height: 1024,
+      alt: "SLN Nidhi Palms connectivity map: the site off Budigere Cross, with the airport, schools, hospitals, malls, IT parks and metro stations marked along the main roads",
+    },
     locality:
       "A prized locality midway between North and East Bengaluru, and a promising destination for commercial, residential and infrastructure growth. Top-tier schools, colleges and healthcare are close by, and tech parks in ITPL, Whitefield and Hebbal are within reach.",
     connectivity: [
@@ -1146,9 +1132,14 @@ export const projects: Project[] = [
       caption:
         "Plots of 600, 1,200 and 1,500 sq. ft., with the amenities set together along one side.",
     },
+    masterPlanView: {
+      src: "/images/projects/nidhi-palms/master-plan-3d.webp",
+      width: 1672,
+      height: 941,
+      alt: "Illustrated aerial view of the SLN Nidhi Palms layout: rows of villas along 9.14 m wide roads beside the main road, with two parks, a kids’ play area, multipurpose court, swimming pool, public utilities and the clubhouse along one side",
+    },
     masterPlanNotes: [
-      "88 villas across 5 acres, on the main road",
-      "46% open space",
+      "81 villas across 5 acres, on the main road",
       "Two parks, kids’ play area and multipurpose court",
       "Swimming pool and clubhouse",
     ],
@@ -1188,7 +1179,28 @@ export const projects: Project[] = [
       { title: "Branded specifications" },
       { title: "Green surroundings" },
     ],
-    galleries: [],
+    galleries: [
+      {
+        id: "exterior",
+        label: "Exterior",
+        items: [
+          {
+            src: "/images/projects/sundaram-palms/villa-dusk.webp",
+            width: 1254,
+            height: 1254,
+            alt: "An SLN Sundaram Palms villa at dusk, its dark stone-clad upper floor framed in white, with lit balconies, palms and a car in the porch",
+            caption: "A villa at dusk",
+          },
+          {
+            src: "/images/projects/sundaram-palms/street-night.webp",
+            width: 1672,
+            height: 941,
+            alt: "A row of SLN Sundaram Palms villas along a tree-lined street at night, their facades lit warm against a deep blue sky",
+            caption: "The street after dark",
+          },
+        ],
+      },
+    ],
     immersive: [
       {
         kind: "image",
@@ -1223,13 +1235,13 @@ export const projects: Project[] = [
     slug: "palazzo",
     name: "SLN Palazzo",
     city: "Bengaluru",
-    location: "Whitefield",
+    location: "Varthur, Whitefield",
     category: "4 bedroom triplex villas",
     status: "Enquire for availability",
     stage: "completed",
     headline: "Three levels of considered living.",
     description:
-      "A community of 52 triplex villas in the Whitefield area. Expansive interiors and thoughtfully planned shared spaces bring together the convenience of the city and the comforts of villa living.",
+      "A community of 52 triplex villas in Varthur, Whitefield. Expansive interiors and thoughtfully planned shared spaces bring together the convenience of the city and the comforts of villa living.",
     image: "/images/palazzo.webp",
     elevation: {
       src: "/images/palazzo.webp",
@@ -1244,7 +1256,7 @@ export const projects: Project[] = [
     facts: [
       { label: "Community", value: "52 villas" },
       { label: "Homes", value: "4 bedroom triplex" },
-      { label: "Location", value: "Whitefield, Bengaluru" },
+      { label: "Location", value: "Varthur, Whitefield, Bengaluru" },
       { label: "Availability", value: "Enquire for availability" },
     ],
     amenities: [
@@ -1277,13 +1289,13 @@ export const projects: Project[] = [
     slug: "vogue",
     name: "SLN Vogue",
     city: "Bengaluru",
-    location: "Varthur",
+    location: "Varthur, Whitefield",
     category: "4 bedroom villas",
     status: "Enquire for availability",
     stage: "completed",
     headline: "Everyday life, with a resort sensibility.",
     description:
-      "Set across 3.7 acres in Varthur, SLN Vogue brings together 58 villas with spacious layouts and refined finishes. An 8,000 sq. ft. clubhouse anchors the community, with spaces for fitness, leisure and gathering.",
+      "Set across 3.7 acres in Varthur, Whitefield, SLN Vogue brings together 58 villas with spacious layouts and refined finishes. An 8,000 sq. ft. clubhouse anchors the community, with spaces for fitness, leisure and gathering.",
     image: "/images/vogue.webp",
     elevation: {
       src: "/images/vogue.webp",
@@ -1380,17 +1392,130 @@ export const projects: Project[] = [
   },
 ];
 
+/** SLN's own About copy (supplied Dec 2026), lightly normalised to site style. */
 export const principles = [
   {
-    title: "Thoughtful by design",
-    text: "Spaces that make room for real life. From the way a home opens to its garden to the places a community comes together.",
+    title: "Our vision",
+    text: "To create spaces where you can slow down, reconnect with nature, enjoy the comforts of modern living, and feel confident about the future. Every community we develop is designed with a purpose: to offer a lifestyle that feels meaningful today and remains valuable for generations to come.",
   },
   {
-    title: "Quality in the detail",
-    text: "Careful planning, considered materials and skilled construction. The details you see, and the ones you live with.",
+    title: "Nature, luxury and life beyond ordinary",
+    text: "Surrounded by lush greenery, luxurious spaces and 20+ thoughtfully curated amenities, our villa communities bring together the beauty of nature and the comfort of modern living. Experience luxury that feels like home.",
   },
   {
-    title: "A connection to nature",
-    text: "Green surroundings and outdoor spaces are part of the way we think about a home, from the very beginning.",
+    title: "A land of your own. A future of your own.",
+    text: "Owning a villa and 100% of your plot gives you the opportunity to build lasting value, enjoy greater ownership confidence and create an asset that can be cherished for generations.",
   },
 ];
+
+/**
+ * Specifications common to every SLN community (confirmed by SLN, Dec 2026).
+ * The five featured ones are the materials a buyer can see and touch, each
+ * photographed in a finished SLN villa. Wording follows SLN's brochure; where
+ * the brochure and SLN's own list differ (African teak, Kohler), SLN's list
+ * wins.
+ */
+export type FeaturedSpec = {
+  id: string;
+  material: string;
+  title: string;
+  detail: string;
+  image: MediaItem;
+};
+
+export const featuredSpecs: FeaturedSpec[] = [
+  {
+    id: "marble",
+    material: "Imported Italian marble",
+    title: "Italian marble underfoot",
+    detail:
+      "Imported Italian marble runs through the living room, dining area and kitchen. It is the first thing you feel when you walk in.",
+    image: {
+      src: "/images/about/kitchen.webp",
+      width: 1120,
+      height: 1500,
+      alt: "A finished SLN villa kitchen with imported Italian marble flooring, white marble-look countertops, bronze cabinets and under-cabinet lighting",
+    },
+  },
+  {
+    id: "door",
+    material: "African teakwood main door",
+    title: "An African teakwood main door",
+    detail:
+      "The entrance is an African teakwood door in a teak frame, secured with a Godrej digital lock.",
+    image: {
+      src: "/images/about/main-door.webp",
+      width: 1200,
+      height: 1600,
+      alt: "The African teakwood main door of an SLN villa with a Godrej digital lock, framed by travertine cladding and a timber-slat ceiling",
+    },
+  },
+  {
+    id: "bath",
+    material: "Kohler fittings and anti-skid tiles",
+    title: "Kohler fittings, anti-skid floors",
+    detail:
+      "Bathrooms have Kohler fittings, anti-skid floor tiles, designer glazed tiles on the walls and wall-mounted WCs.",
+    image: {
+      src: "/images/about/bathroom.webp",
+      width: 1200,
+      height: 1600,
+      alt: "An SLN villa shower with terracotta and blush glazed tiles, a lit wall niche, bronze Kohler fittings and anti-skid floor tiles",
+    },
+  },
+  {
+    id: "wood",
+    material: "Wooden flooring",
+    title: "Wooden floors in every bedroom",
+    detail:
+      "Every bedroom has quality wooden flooring, warm underfoot and quiet to live on.",
+    image: {
+      src: "/images/about/bedroom.webp",
+      width: 1200,
+      height: 1300,
+      alt: "A furnished bedroom in an SLN villa with wooden flooring, an upholstered headboard wall and warm bedside lamps",
+    },
+  },
+  {
+    id: "windows",
+    material: "3-track UPVC",
+    title: "3-track UPVC windows",
+    detail:
+      "Windows are 3-track UPVC with clear glass and a built-in mosquito mesh, so they seal well and open easily.",
+    image: {
+      src: "/images/about/upvc-sliding-window.webp",
+      width: 1008,
+      height: 900,
+      alt: "A white UPVC sliding window with clear glass, looking out onto a garden",
+    },
+  },
+];
+
+/** Recognition: the Times Business Awards certificate and the press feature. */
+export const recognition = {
+  award: {
+    name: "Times Business Awards 2026",
+    category: "Excellence in Emerging Premium Villa Developer",
+    by: "The Times of India",
+    certificate: {
+      src: "/images/about/certificate.webp",
+      width: 1280,
+      height: 930,
+      alt: "Times Business Awards 2026 Certificate of Excellence presented to SLN Infra for Excellence in Emerging Premium Villa Developer, by The Times of India",
+    } satisfies MediaItem,
+  },
+  press: {
+    outlet: "The Times of India",
+    headline: "SLN Infra: Building more than homes, building communities",
+    quote:
+      "We create communities where families build memories, celebrate milestones, and enjoy a better quality of life.",
+    speaker: "Sridhar Goud",
+    role: "Managing Director, SLN Infra",
+    image: {
+      src: "/images/about/toi-feature.webp",
+      width: 1080,
+      height: 617,
+      alt: "Clipping of the Times of India feature headlined “SLN Infra: Building more than homes, building communities”, with a render of SLN villas at dusk",
+    },
+  },
+};

@@ -1,0 +1,4 @@
+{
+  "prompt": "Origin: client-supplied photograph of a finished SLN Infra villa (design-source/about-photos/main-door.png). Enhanced locally with OpenCV (enhance.py): exposure, white balance, local contrast, light cleanup; a 5px cyan fleck on the right edge inpainted from the surrounding wall. No generative content.",
+  "createdAt": "2026-12-08T11:24:03.533Z"
+}

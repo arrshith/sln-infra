@@ -422,18 +422,20 @@ export function Hero() {
           </div>
           <h1 id="hero-title" className="hero-headline">
             <span className="hero-line hero-line-1">
-              <span>Space to live.</span>
+              <span>Ultra-luxury</span>
             </span>
             <span className="hero-line hero-line-2">
               <span>
-                Room to <em>belong.</em>
+                <em>villas.</em>
               </span>
             </span>
           </h1>
           <div className="hero-copy-bottom">
             <p className="hero-sub">
-              Considered homes. Connected communities.
-              <br />A more meaningful way to live.
+              Modern villas designed for comfortable living.
+              <br />
+              Enjoy peaceful surroundings and spacious homes.
+              <br />A perfect place for you and your family.
             </p>
             <div className="hero-actions">
               <Magnetic>

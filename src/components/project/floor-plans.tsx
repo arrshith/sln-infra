@@ -7,7 +7,7 @@ import { track } from "@/lib/analytics";
 import type { Configuration } from "@/lib/content";
 
 /**
- * Floor plans, which are drawings and therefore useless when shrunk. The plate
+ * Floor plans, which are drawings and therefore useless when shrunk. The sheet
  * is shown as large as the column allows, and opens into a full-screen viewer
  * that shows the file at its own size inside a scrollable frame — so a phone
  * can pinch and pan around a plan rather than squint at the whole sheet.
@@ -110,7 +110,7 @@ export function FloorPlans({
               alt={plan.alt}
               width={plan.width}
               height={plan.height}
-              sizes="(max-width: 899px) 100vw, 58vw"
+              sizes="(max-width: 899px) 100vw, 50vw"
               loading="lazy"
             />
             <span className="plans-zoom label">Zoom</span>

@@ -2,6 +2,7 @@ import { ContactCTA, Arrow } from "@/components/ui";
 import { Masthead } from "@/components/masthead";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { company } from "@/lib/content";
+import { deliveryConfigured } from "@/lib/lead-delivery";
 import { pageMetadata, resolveMetadata } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
@@ -98,9 +99,7 @@ export default function ChannelPartnersPage() {
           visit={false}
           source="channel_partner"
           variant="channel_partner"
-          deliveryEnabled={Boolean(
-            process.env.ENQUIRY_WEBHOOK_URL && process.env.ENQUIRY_WEBHOOK_SECRET,
-          )}
+          deliveryEnabled={deliveryConfigured()}
         />
       </div>
 

@@ -42,7 +42,7 @@ export default async function AdminHome() {
         <p className="muted">
           {view.persistence
             ? "Grouped by the community they came from, with repeat enquiries kept with the first one rather than hidden."
-            : "Not being stored in this deployment — every enquiry is still validated, tagged and forwarded to the configured webhook."}
+            : "Not being stored in this deployment — every enquiry is still validated, tagged and emailed to the sales inbox."}
         </p>
         <p style={{ marginTop: 14 }}>
           <Link className="admin-signout" href="/admin/leads">

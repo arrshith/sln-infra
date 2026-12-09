@@ -8,6 +8,7 @@ import { WhatsAppCta } from "@/components/whatsapp";
 import { EnquiryPopup } from "@/components/enquiry-popup";
 import { Analytics } from "@/components/analytics";
 import { company } from "@/lib/content";
+import { deliveryConfigured } from "@/lib/lead-delivery";
 import { siteUrl } from "@/lib/metadata";
 import "../globals.css";
 
@@ -86,10 +87,7 @@ export default function RootLayout({
         <PageTransition />
         <WhatsAppCta />
         <EnquiryPopup
-          deliveryEnabled={Boolean(
-            process.env.ENQUIRY_WEBHOOK_URL &&
-            process.env.ENQUIRY_WEBHOOK_SECRET,
-          )}
+          deliveryEnabled={deliveryConfigured()}
         />
         <Analytics />
         <script
