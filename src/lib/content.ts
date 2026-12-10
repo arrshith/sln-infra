@@ -543,7 +543,7 @@ export const projects: Project[] = [
       },
       {
         id: "3bhk-standard-north-30x50",
-        label: "3 BHK Standard",
+        label: "3 BHK Standard with home theatre",
         bedrooms: 3,
         facing: "North-facing entrance",
         plotSize: "30′ × 50′",
