@@ -109,7 +109,9 @@ export default function AboutPage() {
                 <h4>{g.title}</h4>
                 <ul>
                   {g.items.map((item) => (
-                    <li key={item}>{item}</li>
+                    // The frame height differs by project (Aura 10 ft, Palms 9 ft),
+                    // so this all-community list leaves it out.
+                    <li key={item}>{item.replace("9 ft teak wood", "Teak wood")}</li>
                   ))}
                 </ul>
               </div>
